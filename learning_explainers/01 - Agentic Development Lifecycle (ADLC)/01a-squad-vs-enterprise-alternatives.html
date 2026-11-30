@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01a · Is Squad the Right Enterprise Choice? Squad vs. Enterprise Alternatives · Learner Pack</title>
+<meta name="description" content="Subtopic 01a: architect-to-architect assessment of Squad vs native Copilot Enterprise + CI, durable orchestrators, and enterprise agent platforms; Two-Plane Architecture.">
+<style>
+:root{
+  --navy:#16233a; --navy-2:#24385a; --slate:#475569; --slate-2:#64748b; --ink:#1e293b; --muted:#64748b;
+  --line:#d6dde8; --paper:#ffffff; --bg:#f4f6fa; --tint:#eef2f8;
+  --amber:#a16207; --amber-2:#d4a017; --amber-bg:#fdf6e1; --amber-line:#e9cf86;
+  --teal:#0f766e; --teal-bg:#e5f4f1; --teal-line:#99d4ca;
+  --emerald:#047857; --emerald-bg:#e7f5ee; --emerald-line:#9fd8bd;
+  --rose:#9f1239; --rose-bg:#fcecef; --rose-line:#efb2c0;
+  --violet:#5b3fa8; --violet-bg:#f0ecfa; --violet-line:#c9bcef;
+  --sky:#1d5fa8; --sky-bg:#e8f0fb; --sky-line:#b5cdee;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans: "Segoe UI","Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  --mono: "Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.page{max-width:1040px;margin:0 auto;background:var(--paper);padding:56px 72px 80px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(22,35,58,.08)}
+h1,h2,h3,h4{font-family:var(--sans);color:var(--navy);line-height:1.25;letter-spacing:-.01em}
+h1{font-size:2.35rem;margin:.2em 0 .3em}
+h2{font-size:1.7rem;margin:0 0 .4em;padding-bottom:.35em;border-bottom:3px solid var(--navy)}
+h3{font-size:1.22rem;margin:1.8em 0 .5em;padding-left:.6em;border-left:4px solid var(--navy-2)}
+h4{font-size:1.02rem;margin:1.3em 0 .35em;color:var(--navy-2)}
+p{margin:.55em 0 .85em}
+a{color:var(--sky);text-decoration:none;border-bottom:1px dotted var(--sky-line)}
+a:hover{border-bottom-style:solid}
+code,kbd,pre{font-family:var(--mono);font-size:.84em}
+code{background:var(--tint);padding:.08em .35em;border-radius:4px;color:#0b3a6b}
+pre{background:#0f1b2d;color:#e6edf6;padding:14px 18px;border-radius:8px;overflow-x:auto;line-height:1.5;border-left:4px solid var(--teal)}
+pre code{background:none;color:inherit;padding:0}
+pre .c{color:#8fa3bd} pre .k{color:#f5c26b} pre .s{color:#9fe0c7}
+ul,ol{padding-left:1.4em} li{margin:.2em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:.14em;font-size:.74rem;color:var(--slate-2);font-weight:700}
+.lead{font-size:1.12rem;color:#334155}
+.small{font-size:.86rem;color:var(--muted)}
+.chapter{margin-top:64px}
+.chapter-head{display:flex;gap:18px;align-items:flex-end;margin-bottom:10px}
+.chapter-num{font-family:var(--sans);font-weight:800;font-size:3.2rem;line-height:1;color:var(--tint);-webkit-text-stroke:1.5px var(--navy-2)}
+/* cover */
+.cover{background:linear-gradient(135deg,var(--navy) 0%,#22365a 60%,#2c4670 100%);color:#fff;border-radius:14px;padding:46px 48px 40px;margin:-8px 0 34px;position:relative;overflow:hidden}
+.cover h1{color:#fff;font-size:2.5rem;margin:.25em 0 .2em}
+.cover .kicker{color:#c9d6ea}
+.cover p{color:#dbe4f1;max-width:720px}
+.cover .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{display:inline-block;font-family:var(--sans);font-size:.74rem;font-weight:700;padding:.25em .7em;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.08)}
+.tag{display:inline-block;font-family:var(--sans);font-size:.72rem;font-weight:700;padding:.12em .55em;border-radius:5px;margin:0 .15em .15em 0;vertical-align:1px}
+.tag.gate{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line)}
+.tag.mcp{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-line)}
+.tag.verify{background:var(--emerald-bg);color:var(--emerald);border:1px solid var(--emerald-line)}
+.tag.risk{background:var(--rose-bg);color:var(--rose);border:1px solid var(--rose-line)}
+.tag.agent{background:var(--violet-bg);color:var(--violet);border:1px solid var(--violet-line)}
+.tag.info{background:var(--sky-bg);color:var(--sky);border:1px solid var(--sky-line)}
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px 12px 18px;margin:1.1em 0;border:1px solid var(--line);border-left-width:6px;background:#fafbfd}
+.callout .ttl{font-family:var(--sans);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;display:block}
+.callout p:last-child,.callout ul:last-child{margin-bottom:.2em}
+.callout.prof{background:var(--sky-bg);border-color:var(--sky-line);border-left-color:var(--sky)} .callout.prof .ttl{color:var(--sky)}
+.callout.gate{background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber-2)} .callout.gate .ttl{color:var(--amber)}
+.callout.mcp{background:var(--teal-bg);border-color:var(--teal-line);border-left-color:var(--teal)} .callout.mcp .ttl{color:var(--teal)}
+.callout.verify{background:var(--emerald-bg);border-color:var(--emerald-line);border-left-color:var(--emerald)} .callout.verify .ttl{color:var(--emerald)}
+.callout.risk{background:var(--rose-bg);border-color:var(--rose-line);border-left-color:var(--rose)} .callout.risk .ttl{color:var(--rose)}
+.callout.fact{background:var(--violet-bg);border-color:var(--violet-line);border-left-color:var(--violet)} .callout.fact .ttl{color:var(--violet)}
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.84rem;line-height:1.42}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:700;vertical-align:bottom}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+td.c,th.c{text-align:center}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.d3{background:var(--navy)} .d2{background:#7d93b5} .d1{background:#d3dceb} .d0{background:transparent;border:1px dashed #c3ccda}
+/* figure */
+figure{margin:1.4em 0;padding:16px 16px 10px;border:1px solid var(--line);border-radius:12px;background:#fcfdff}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin-top:8px;text-align:center}
+figcaption b{color:var(--navy)}
+/* grid cards */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;font-size:.93rem}
+.card h4{margin:.1em 0 .35em;font-size:.98rem}
+.card .small{display:block;margin-top:4px}
+.card.top-amber{border-top:5px solid var(--amber-2)} .card.top-teal{border-top:5px solid var(--teal)} .card.top-em{border-top:5px solid var(--emerald)} .card.top-navy{border-top:5px solid var(--navy)} .card.top-violet{border-top:5px solid var(--violet)} .card.top-rose{border-top:5px solid var(--rose)} .card.top-sky{border-top:5px solid var(--sky)}
+/* stage block */
+.stage{border:1px solid var(--line);border-radius:12px;margin:1.4em 0;overflow:hidden}
+.stage-h{display:flex;align-items:center;gap:12px;background:var(--tint);padding:10px 16px;border-bottom:1px solid var(--line)}
+.stage-n{font-family:var(--sans);font-weight:800;color:#fff;background:var(--navy);border-radius:8px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.stage-h h3{margin:0;padding:0;border:0;font-size:1.1rem}
+.stage-b{padding:6px 18px 12px}
+.io{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:.6em 0}
+.io div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.86rem;font-family:var(--sans)}
+.io b{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--slate-2);margin-bottom:2px}
+/* tree */
+.tree{font-family:var(--mono);font-size:.8rem;line-height:1.55;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px 18px;white-space:pre;overflow-x:auto;color:#1e293b}
+.tree .d{color:var(--navy);font-weight:700} .tree .n{color:#7b8aa3} .tree .t{color:var(--teal)} .tree .a{color:var(--amber)} .tree .v{color:var(--violet)} .tree .e{color:var(--emerald)}
+/* toc */
+.toc{border:1px solid var(--line);border-radius:12px;padding:18px 26px;background:#fbfcfe;columns:2;column-gap:36px;font-family:var(--sans);font-size:.9rem}
+.toc h3{column-span:all;border:0;padding:0;margin:0 0 8px}
+.toc ol{margin:0;padding-left:1.2em} .toc li{break-inside:avoid;margin:.15em 0}
+.toc ol ol{list-style:lower-alpha;font-size:.86rem;color:var(--muted)}
+.toc a{border:0;color:var(--navy)}
+/* checklist */
+.check{list-style:none;padding-left:0}
+.check li{padding-left:1.7em;position:relative;margin:.35em 0}
+.check li:before{content:"";position:absolute;left:0;top:.28em;width:1em;height:1em;border:2px solid var(--navy-2);border-radius:3px;background:#fff}
+.qa{counter-reset:q}
+.mcq{border:1px dashed var(--slate-2);border-radius:10px;padding:10px 16px;margin:12px 0;background:#fff}
+.mcq b{font-family:var(--sans);color:var(--navy)}
+.mcq ol{list-style:upper-alpha;margin:.3em 0}
+.printbar{position:fixed;right:22px;bottom:22px;z-index:9;display:flex;gap:8px}
+.printbar button,.printbar a{font-family:var(--sans);font-weight:700;font-size:.85rem;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;box-shadow:0 6px 18px rgba(22,35,58,.25);border-bottom:0}
+.printbar a{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--sans);font-size:.78rem;color:var(--slate);margin:.4em 0 .2em}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--sans);font-size:.78rem;color:var(--muted)}
+.src li{font-size:.82rem;font-family:var(--sans);word-break:break-all}
+@media (max-width:820px){.page{padding:28px 20px}.g3,.g4{grid-template-columns:1fr 1fr}.toc{columns:1}.io{grid-template-columns:1fr}}
+
+/* ============ PRINT ============ */
+@page{size:A4;margin:16mm 14mm 18mm 14mm}
+@page :first{margin-top:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  html,body{background:#fff}
+  body{font-size:10.3pt;line-height:1.48}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .printbar,.no-print{display:none !important}
+  a{color:var(--ink);border:0}
+  .chapter{margin-top:0;page-break-before:always;break-before:page}
+  h2{font-size:17pt} h3{font-size:12.5pt} h4{font-size:11pt}
+  h2,h3,h4{page-break-after:avoid;break-after:avoid}
+  figure,table,.callout,pre,.card,.stage-h,.io,.tree,.mcq,.toc li,tr{page-break-inside:avoid;break-inside:avoid}
+  .stage{break-inside:auto}
+  p,li{orphans:3;widows:3}
+  pre{font-size:8.2pt;white-space:pre-wrap;word-break:break-word}
+  .tree{font-size:7.8pt;white-space:pre-wrap}
+  table{font-size:8.3pt}
+  th,td{padding:5px 7px}
+  figure{padding:8px;border-color:#cfd7e3}
+  .cover{margin:0 0 18px;border-radius:8px}
+  .toc{columns:2;font-size:9pt}
+  .g2{grid-template-columns:repeat(2,1fr) !important}.g3{grid-template-columns:repeat(3,1fr) !important}.g4{grid-template-columns:repeat(4,1fr) !important}
+  .io{grid-template-columns:1fr 1fr 1fr !important}
+  .card{font-size:9.2pt}
+  .toc a::after{content:""}
+}
+</style>
+</head>
+<body>
+<div class="printbar no-print">
+  <a href="#toc">Contents</a>
+  <button type="button" onclick="window.print()">🖨 Print / Save as PDF</button>
+</div>
+<main class="page">
+<header class="cover">
+  <div class="kicker">Learner Pack · Topic 01 · Subtopic 01a · Architecture decision</div>
+  <h1>Is Squad the Right Enterprise Choice?</h1>
+  <p style="font-size:1.15rem;margin-top:0">An architect-to-architect assessment of <b>Squad (<code style="background:rgba(255,255,255,.12);color:#fff">github/squad</code>)</b> against three enterprise alternatives, for a regulated investment-management firm, and the <b>Two-Plane Architecture</b> we recommend in its place.</p>
+  <p>This builds on the <a href="https://drive.google.com/file/d/1wzsN5IJcyHdoozkM4yohfcO7YzhGfDnu/view" style="color:#fff;border-bottom-color:#c9d6ea">Topic 01 Handbook</a> (<code style="background:rgba(255,255,255,.12);color:#fff">adlc-enterprise-handbook.html</code>) and the <a href="https://drive.google.com/file/d/13aBc0FPZ1gqyr1zQu50Ag0MvrBXGjXt2/view" style="color:#fff;border-bottom-color:#c9d6ea">Phase 2 Starter Kit</a> (<code style="background:rgba(255,255,255,.12);color:#fff">adlc-copilot-starter-kit.zip</code>). Nothing we built is thrown away. The agents, skills and <code style="background:rgba(255,255,255,.12);color:#fff">verify.sh</code> carry over unchanged. Only the <i>runtime that drives them</i> changes.</p>
+  <div class="meta">
+    <span class="pill">Prepared for: Vikas G · AI Architect</span>
+    <span class="pill">Edition: 26 Nov 2026</span>
+    <span class="pill">Facts checked against live docs, Nov 2026</span>
+    <span class="pill">Print-ready · offline · no external dependencies</span>
+  </div>
+</header>
+
+<div class="callout gate">
+  <span class="ttl">Executive verdict (one paragraph)</span>
+  <p><b>No. Squad is not the best long-term enterprise production architecture, but it is a very good teacher.</b> Squad is the fastest way to <i>feel</i> a multi-agent team working in a repo, and its <b>patterns</b> (charters, scoped specialists, decision log, reviewer lockout, bounded "Ralph" loops) are sound. Its <b>runtime</b> is the problem. It is a client-side, LLM-routed coordinator that runs on a developer's machine. Its own docs recommend <code>--yolo</code>, it keeps mutable shared memory in git, it has <b>no built-in egress filtering</b> and <b>no formal CVE process</b>, and it comes with no vendor SLA. Since February 2026, GitHub has shipped the same capabilities as platform features you already license: custom agents, parallel subagents, the cloud agent, <b>Enterprise AI Controls</b> and Agentic Workflows. Those features are policy-enforced and appear in the audit log. <b>Recommendation:</b> use Squad only as an optional learning and POC accelerator. For production, build the <b>Two-Plane Architecture</b>. Plane 1 is native Copilot Enterprise in VS Code for spec and architecture work at Gates 1–2. Plane 2 is a deterministic CI/CD control plane (Harness / Jenkins / GitHub Actions, later a durable orchestrator such as Temporal) that runs <b>ephemeral, sandboxed, headless agents</b> for build, test, security and packaging up to Gate 3. Both planes reuse the same <code>.github/agents</code>, <code>.github/skills</code> and <code>verify.sh</code>.</p>
+</div>
+
+<div class="grid g3">
+  <div class="card top-amber"><h4>🟨 Amber = Human gate / decision</h4>A point where a named person approves, or where you must make the call.</div>
+  <div class="card top-teal"><h4>🟦 Teal = Control plane</h4>Deterministic, platform-enforced machinery: pipelines, policies, sandboxes.</div>
+  <div class="card top-em"><h4>🟩 Emerald = Evidence</h4>Audit logs, scan results and signed artifacts that an examiner can rely on.</div>
+</div>
+
+<nav class="toc" id="toc" style="margin-top:26px">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#s1">What Squad really is (verified, Nov 2026)</a></li>
+    <li><a href="#s2">Five reasons Squad struggles at enterprise scale</a></li>
+    <li><a href="#s3">Runtime comparison diagram</a></li>
+    <li><a href="#s4">The four options, scored</a></li>
+    <li><a href="#s5">Recommended: the Two-Plane Enterprise Architecture</a></li>
+    <li><a href="#s6">Keep vs. drop: what Squad taught us</a></li>
+    <li><a href="#s7">Impact on the Phase 2 Starter Kit</a></li>
+    <li><a href="#s8">Migration path: POC → production</a></li>
+    <li><a href="#s9">Decision guide, self-check &amp; your choices</a></li>
+    <li><a href="#src">Sources</a></li>
+  </ol>
+</nav>
+
+<!-- ============ S1 ============ -->
+<section class="chapter" id="s1">
+  <div class="chapter-head"><span class="chapter-num">01</span><div><div class="kicker">Ground truth</div><h2>What Squad Really Is (verified, Nov 2026)</h2></div></div>
+  <p class="lead">Before judging a tool, describe it exactly as its own authors do. Squad's authors are candid about what it is and what it is not, and that candor answers most of the question.</p>
+
+  <div class="callout fact"><span class="ttl">Live facts checked this week</span>
+  <ul>
+    <li><b>Squad 2.0.0 was released on 18 Nov 2026</b>, eight days before this document. The repo moved from <code>bradygaster/squad</code> to <code>github/squad</code>. The npm package is still <code>@bradygaster/squad-cli</code>, and the authors say they plan to move it later.</li>
+    <li>2.0 projects one team into <b>seven hosts</b>: GitHub Copilot, Claude Code, Kiro, OpenCode, Cursor, OpenAI Codex and Google Antigravity (<code>squad init --client copilot,claude</code>).</li>
+    <li><b>Architecture:</b> an LLM <i>coordinator</i> reads <code>.squad/routing.md</code> and spawns specialists as separate subprocesses, each with its own context. All team state (roster, routing, <code>decisions.md</code>, per-agent charters and histories, ceremonies) lives in <code>.squad/</code>. A silent <b>Scribe</b> agent merges decisions, and <b>Ralph</b> tracks issues and loops.</li>
+    <li><b>Quick start runs <code>copilot --agent squad --yolo</code></b>. The docs explain: "Squad makes many tool calls… without it, Copilot will prompt you to approve each one."</li>
+    <li>Squad's own <b>Production Security Hardening</b> page lists these limitations: <i>no built-in network egress filtering</i>, <i>no formal CVE/vulnerability disclosure process</i>, no health endpoints, and "<code>PermissionHandler.ApproveAll</code> is not a production-safe default". It also documents a Squad-specific risk, <b>infectious prompt injection</b> through shared state files.</li>
+    <li>Squad describes itself as <i>"a productivity tool for humans, not a replacement for engineers"</i> and <i>"collaborative orchestration, not autonomous execution"</i> (GitHub Blog, Mar 2026).</li>
+    <li>For teams, the docs say to avoid the default local <code>.squad/</code> state because of <b>branch pollution, lost state and frequent merge conflicts</b>. They suggest an orphan <code>squad-state</code> branch plus git notes instead, which may need a CI bot allowed to force-push.</li>
+  </ul></div>
+
+  <div class="callout prof"><span class="ttl">Professor's intuition</span>
+  <p>Squad is like a <b>brilliant startup team working out of a garage</b>. They are fast, they write everything down in a shared notebook, and they review each other's work. A bank cannot run its trading floor out of that garage, but it can learn how the team works and then <b>rebuild the same team inside the bank's building</b>, with badge access, cameras and a compliance desk. The patterns transfer. The garage does not.</p></div>
+
+  <div class="callout risk"><span class="ttl">Note on the "github" org name</span>
+  <p>Hosting under the <code>github</code> GitHub org gives Squad visibility and credibility. It does <b>not</b> automatically make Squad a supported GitHub product under your Copilot Enterprise contract (no SLA, no support tickets, no indemnity). <b>Confirm this with your GitHub account team</b> before any procurement or TPRM conversation.</p></div>
+</section>
+
+<!-- ============ S2 ============ -->
+<section class="chapter" id="s2">
+  <div class="chapter-head"><span class="chapter-num">02</span><div><div class="kicker">The candid part</div><h2>Five Reasons Squad Struggles at Enterprise Scale</h2></div></div>
+  <p class="lead">None of these is a bug in Squad. Each follows from a design choice that suits individual developers and conflicts with a regulated firm's control requirements.</p>
+
+  <div class="stage"><div class="stage-h"><span class="stage-n">1</span><h3>The control plane runs on a laptop and enforces through prompts</h3></div><div class="stage-b">
+    <p>Routing, permissions and "who may do what" are decided by an <b>LLM coordinator</b> reading markdown, inside a client process on a developer workstation. Tool allow-lists hold only as far as the host enforces them, and the recommended start is <code>--yolo</code> (auto-approve every tool call). In a regulated firm, <b>a control that a prompt can talk its way around is not a control.</b> Gates must be enforced by branch protection, CODEOWNERS, deployment environments and pipeline approvals that no model can override.</p>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><span class="stage-n">2</span><h3>Mutable shared memory is both an attack surface and a records problem</h3></div><div class="stage-b">
+    <p><code>.squad/decisions.md</code> and histories are read by <i>every</i> agent at the start of every session. Squad's own docs warn that one agent summarising a malicious issue body can <b>"launder" injected instructions</b> into trusted memory, where they persist after the original issue is deleted. At multi-team scale the same files cause <b>merge conflicts and state drift</b>. Under MRM, they also make the model's effective "prompt" a moving target nobody approved.</p>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><span class="stage-n">3</span><h3>The audit trail is self-attested, not platform-generated</h3></div><div class="stage-b">
+    <p>Squad's logs are files <b>written by the agents themselves</b> into the repo. That is legible, but examiners (SEC, FINRA, SOC 2 auditors) want evidence the actor <b>cannot edit</b>. GitHub now provides this: audit-log events carry <code>actor_is_agent</code>, the <code>user</code> the agent acted for, and <code>agent_session.task</code> start/finish/fail events, and they can stream to your SIEM. Evidence should come from the platform and the pipeline, written to WORM storage, not from the agent's diary.</p>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><span class="stage-n">4</span><h3>Supply chain, support and change velocity</h3></div><div class="stage-b">
+    <p>Squad is an open-source CLI installed globally from npm (personal namespace), with Node 22.5+, preview and insider channels, and a <b>major version one week old</b>. It has no formal CVE process and no vendor SLA, and its behaviour can change with any <code>npm update</code>. For TPRM, InfoSec and MRM, every agent runtime is a component that must be <b>pinned, mirrored, scanned and re-validated</b> on each change. That is a heavy, recurring cost for a layer you can get natively.</p>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><span class="stage-n">5</span><h3>The platform caught up, so Squad now adds a second, drifting config layer</h3></div><div class="stage-b">
+    <p>Native features now cover most of what Squad adds. <b>VS Code 1.109+</b> has custom agents (<code>.github/agents/*.agent.md</code>) with tool and model scoping, <b>parallel subagents</b>, and Claude and Codex agents under the Copilot subscription. The <b>Copilot cloud agent</b> runs custom agents in Actions behind a firewall. <b>Enterprise AI Controls</b> (GA 26 Feb 2026) add enterprise agents from <code>.github-private</code>, rulesets that protect agent files, and an MCP registry allowlist. <b>GitHub Agentic Workflows</b> add read-only agents, sandboxed egress (AWF) and <i>safe outputs</i>. Adding Squad on top creates a second source of truth (<code>.squad/</code> and <code>.github/agents</code>) that drifts out of sync.</p>
+  </div></div>
+
+  <div class="callout verify"><span class="ttl">The principle underneath all five</span>
+  <p><b>LLMs propose, deterministic systems decide.</b> In a regulated firm, a model may plan, write and review, but <i>routing to the next stage, granting write access and promoting to production</i> must be decided by a system whose behaviour is fixed, versioned and auditable. Squad makes the LLM the orchestrator. The enterprise pattern makes the <b>pipeline</b> the orchestrator and treats the LLM as a worker inside it.</p></div>
+</section>
+<!-- ============ S3 ============ -->
+<section class="chapter" id="s3">
+  <div class="chapter-head"><span class="chapter-num">03</span><div><div class="kicker">Visual</div><h2>Runtime Comparison: Where Does Control Live?</h2></div></div>
+  <p class="lead">Both pictures run the same agents. The difference is <b>who holds the keys</b>. On the left, a model on a laptop decides what happens next. On the right, the platform and pipeline decide, and the model works inside a sandbox.</p>
+  <figure>
+  <svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Squad runtime vs native Copilot plus CI control plane">
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    </defs>
+    <rect x="10" y="10" width="485" height="540" rx="14" fill="#fcecef" stroke="#efb2c0"/>
+    <rect x="505" y="10" width="485" height="540" rx="14" fill="#e5f4f1" stroke="#99d4ca"/>
+    <text x="252" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#9f1239">A · Squad runtime (client-side, LLM-routed)</text>
+    <text x="747" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">B · Native Copilot Enterprise + CI control plane</text>
+    <!-- left -->
+    <rect x="30" y="58" width="445" height="335" rx="10" fill="#fff" stroke="#9f1239" stroke-dasharray="6 4"/>
+    <text x="45" y="78" font-size="12" font-weight="700" fill="#9f1239">DEVELOPER WORKSTATION</text>
+    <rect x="55" y="90" width="395" height="40" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="252" y="115" text-anchor="middle" font-size="13" fill="#1e293b">Copilot CLI / VS Code  ·  <tspan font-weight="700" fill="#9f1239">--yolo</tspan> (auto-approve tools)</text>
+    <line x1="252" y1="130" x2="252" y2="148" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <rect x="55" y="150" width="395" height="40" rx="8" fill="#f0ecfa" stroke="#5b3fa8"/>
+    <text x="252" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#5b3fa8">Squad coordinator: an LLM decides routing</text>
+    <g font-size="11.5" text-anchor="middle" fill="#1e293b">
+      <rect x="55" y="212" width="58" height="36" rx="6" fill="#fff" stroke="#5b3fa8"/><text x="84" y="234">Lead</text>
+      <rect x="122.4" y="212" width="58" height="36" rx="6" fill="#fff" stroke="#5b3fa8"/><text x="151.4" y="234">Frontend</text>
+      <rect x="189.8" y="212" width="58" height="36" rx="6" fill="#fff" stroke="#5b3fa8"/><text x="218.8" y="234">Backend</text>
+      <rect x="257.2" y="212" width="58" height="36" rx="6" fill="#fff" stroke="#5b3fa8"/><text x="286.2" y="234">Tester</text>
+      <rect x="324.6" y="212" width="58" height="36" rx="6" fill="#fff" stroke="#5b3fa8"/><text x="353.6" y="234">Scribe</text>
+      <rect x="392" y="212" width="58" height="36" rx="6" fill="#fff" stroke="#5b3fa8"/><text x="421" y="234">Ralph</text>
+    </g>
+    <line x1="252" y1="190" x2="252" y2="210" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <line x1="252" y1="248" x2="252" y2="270" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <rect x="55" y="272" width="395" height="48" rx="8" fill="#fdf6e1" stroke="#d4a017"/>
+    <text x="252" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#a16207">.squad/ shared memory: decisions.md + histories</text>
+    <text x="252" y="310" text-anchor="middle" font-size="11.5" fill="#a16207">mutable · read by every agent · git-committed</text>
+    <line x1="252" y1="320" x2="252" y2="340" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <rect x="55" y="342" width="395" height="36" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+    <text x="252" y="365" text-anchor="middle" font-size="13" fill="#1e293b">git push → PR (agent's own logs = audit trail)</text>
+    <g font-size="13" fill="#9f1239">
+      <text x="40" y="425">✕ Gates enforced by prompts + host permissions</text>
+      <text x="40" y="452">✕ No built-in egress filtering (per Squad docs)</text>
+      <text x="40" y="479">✕ Agents write their own audit trail</text>
+      <text x="40" y="506">✕ Shared memory: injection persistence + merge conflicts</text>
+      <text x="40" y="533">✕ OSS, no SLA, no formal CVE process</text>
+    </g>
+    <!-- right -->
+    <rect x="525" y="58" width="445" height="38" rx="8" fill="#16233a"/>
+    <text x="747" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Enterprise AI Controls · policies · MCP allowlist · rulesets</text>
+    <rect x="525" y="112" width="205" height="70" rx="8" fill="#e8f0fb" stroke="#1d5fa8"/>
+    <text x="627" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d5fa8">VS Code (interactive)</text>
+    <text x="627" y="154" text-anchor="middle" font-size="11.5" fill="#1e293b">custom agents + subagents</text>
+    <text x="627" y="170" text-anchor="middle" font-size="11.5" fill="#1e293b">human in the loop</text>
+    <rect x="765" y="112" width="205" height="70" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="867" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">Pipeline orchestrator</text>
+    <text x="867" y="154" text-anchor="middle" font-size="11.5" fill="#1e293b">Harness / Jenkins / Actions</text>
+    <text x="867" y="170" text-anchor="middle" font-size="11.5" fill="#1e293b">deterministic, versioned</text>
+    <rect x="525" y="202" width="205" height="54" rx="8" fill="#fdf6e1" stroke="#d4a017"/>
+    <text x="627" y="225" text-anchor="middle" font-size="12" font-weight="700" fill="#a16207">Approved spec + ADR</text>
+    <text x="627" y="243" text-anchor="middle" font-size="11.5" fill="#a16207">Gates 1–2 (human)</text>
+    <line x1="627" y1="182" x2="627" y2="200" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <path d="M730,229 L748,229 L748,150 L763,150" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <text x="752" y="200" font-size="10.5" fill="#475569" transform="rotate(-90 752 200)">handoff</text>
+    <rect x="765" y="202" width="205" height="72" rx="8" fill="#fff" stroke="#0f766e" stroke-dasharray="6 4"/>
+    <text x="867" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Ephemeral sandbox</text>
+    <text x="867" y="241" text-anchor="middle" font-size="11.5" fill="#1e293b">headless agent · read-only token</text>
+    <text x="867" y="258" text-anchor="middle" font-size="11.5" fill="#1e293b">egress proxy allowlist</text>
+    <line x1="867" y1="182" x2="867" y2="200" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <line x1="867" y1="274" x2="867" y2="292" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <rect x="765" y="294" width="205" height="40" rx="8" fill="#e7f5ee" stroke="#047857"/>
+    <text x="867" y="319" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">verify.sh · Sonar · Veracode</text>
+    <line x1="867" y1="334" x2="867" y2="352" stroke="#475569" stroke-width="1.6" marker-end="url(#a1)"/>
+    <rect x="765" y="354" width="205" height="38" rx="8" fill="#fdf6e1" stroke="#d4a017"/>
+    <text x="867" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#a16207">Safe output → PR → Gate 3</text>
+    <rect x="525" y="294" width="205" height="40" rx="8" fill="#e7f5ee" stroke="#047857"/>
+    <text x="627" y="319" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Audit log → SIEM</text>
+    <rect x="525" y="354" width="205" height="38" rx="8" fill="#e7f5ee" stroke="#047857"/>
+    <text x="627" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Evidence store (WORM)</text>
+    <line x1="765" y1="314" x2="732" y2="314" stroke="#047857" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a1)"/>
+    <line x1="765" y1="373" x2="732" y2="373" stroke="#047857" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a1)"/>
+    <g font-size="13" fill="#047857">
+      <text x="535" y="425">✓ Gates enforced by platform (branch protection, envs)</text>
+      <text x="535" y="452">✓ Sandboxed egress, short-lived creds, no prod secrets</text>
+      <text x="535" y="479">✓ Platform-generated audit (actor_is_agent)</text>
+      <text x="535" y="506">✓ "Memory" = reviewed specs/ADRs, changed by PR</text>
+      <text x="535" y="533">✓ Licensed, supported, already in procurement</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 1.</b> The same specialist agents, two different owners of control. Choose the owner first, then choose the tool.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ S4 ============ -->
+<section class="chapter" id="s4">
+  <div class="chapter-head"><span class="chapter-num">04</span><div><div class="kicker">Options analysis</div><h2>The Four Options, Scored</h2></div></div>
+  <p class="lead">Scored for a regulated investment manager that already has GitHub Copilot Enterprise, Jira Cloud, Harness/Jenkins and AWS. ● = 3 (strong), ◕ = 2, ◔ = 1, ○ = 0. Higher is always better; cost rows are scored as "low burden = high score".</p>
+  <div class="legend"><span><i class="dot d3"></i>3 strong</span><span><i class="dot d2"></i>2 good</span><span><i class="dot d1"></i>1 weak</span><span><i class="dot d0"></i>0 absent</span></div>
+  <div class="tbl-wrap"><table>
+    <tr><th style="width:26%">Criterion</th><th class="c">① Native Copilot Ent. + deterministic CI/CD</th><th class="c">② Squad (github/squad)</th><th class="c">③ Durable orchestrator + headless agents</th><th class="c">④ Claude Agent SDK (Bedrock) / Kiro / Cursor / OpenHands Ent.</th></tr>
+    <tr><td>Time to first POC</td><td class="c"><i class="dot d2"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td>Policy enforcement (non-bypassable gates)</td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td>Audit evidence (SEC/FINRA/SOC 2)</td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td>Sandbox &amp; zero-trust egress (MNPI)</td><td class="c"><i class="dot d2"></i></td><td class="c"><i class="dot d0"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td>Multi-team scale &amp; central config</td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td>Durability (long runs, retries, resume)</td><td class="c"><i class="dot d2"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td>Model flexibility (Claude / GPT / MAI)</td><td class="c"><i class="dot d2"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+    <tr><td>Procurement / TPRM friction (low = good)</td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d2"></i></td><td class="c"><i class="dot d1"></i></td></tr>
+    <tr><td>Operational burden (low = good)</td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td><td class="c"><i class="dot d1"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td>Reuse of our Phase 2 kit</td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td><td class="c"><i class="dot d3"></i></td><td class="c"><i class="dot d2"></i></td></tr>
+    <tr><td><b>Total (/30)</b></td><td class="c"><b>26</b></td><td class="c"><b>15</b></td><td class="c"><b>25</b></td><td class="c"><b>18</b></td></tr>
+    <tr><td><b>Role in our design</b></td><td class="c"><span class="tag verify">Backbone, now</span></td><td class="c"><span class="tag info">Learning / POC only</span></td><td class="c"><span class="tag verify">Plane 2 at scale</span></td><td class="c"><span class="tag agent">Pluggable engine</span></td></tr>
+  </table></div>
+  <p class="small">Scores are an architect's judgement, not a benchmark. Re-score with your InfoSec and MRM partners. The <b>shape</b> of the result matters more than the exact numbers: ① and ③ win on control, ② wins only on speed-to-first-demo.</p>
+
+  <div class="grid g2">
+    <div class="card top-teal"><h4>① Native Copilot Enterprise + deterministic CI/CD</h4>No third-party orchestrator runtime. Agents and skills live in <code>.github/</code> (enterprise-wide copies in <code>.github-private</code>, protected by rulesets). VS Code subagents handle interactive work. The <b>Copilot cloud agent</b> or <b>GitHub Agentic Workflows</b> (read-only agent, AWF egress sandbox, safe outputs, threat detection) handle autonomous work. Harness/Jenkins own Gate 3 and deploy.<br><span class="small"><b>Watch:</b> the cloud-agent firewall covers only processes started from the agent's Bash tool, not MCP servers or setup steps, so treat it as one layer. Agent-session streaming to SIEM is preview and needs EMU or data residency.</span></div>
+    <div class="card top-violet"><h4>② Squad</h4>The fastest way to see a team of specialists work in parallel, with legible memory and a strong reviewer-lockout protocol. Now spans seven hosts.<br><span class="small"><b>Watch:</b> client-side LLM routing, <code>--yolo</code>, no egress filter, mutable shared memory, OSS release velocity (2.0 shipped 18 Nov 2026), and the npm package still in a personal namespace.</span></div>
+    <div class="card top-em"><h4>③ Durable orchestrator + headless agents</h4>A workflow engine (Temporal, Microsoft Agent Framework 1.0 workflows, or LangGraph) runs each stage as a retryable activity. Each activity launches a headless agent (Copilot CLI, Claude Agent SDK, Codex) in an <b>ephemeral container</b> in your VPC. Temporal has a documented Claude Agent SDK integration and session stores (S3/Postgres).<br><span class="small"><b>Watch:</b> you build and run it. That is worth it once you have many teams, long or multi-repo runs, or a need for exactly-once side effects.</span></div>
+    <div class="card top-amber"><h4>④ Claude Agent SDK via Bedrock / enterprise platforms</h4>Claude Code runs headless (<code>claude -p</code>, Python/TS SDK) with inference on <b>AWS Bedrock</b>, inside your AWS account boundary. Kiro Enterprise (AWS, spec-driven), Cursor Enterprise and OpenHands Enterprise (self-hosted, sandboxed) are full platforms.<br><span class="small"><b>Watch:</b> each adds a vendor and its own config dialect. Best used as an <b>engine plugged into ③</b>, not as a second control plane.</span></div>
+  </div>
+</section>
+<!-- ============ S5 ============ -->
+<section class="chapter" id="s5">
+  <div class="chapter-head"><span class="chapter-num">05</span><div><div class="kicker">Recommendation</div><h2>The Two-Plane Enterprise ADLC Architecture</h2></div></div>
+  <p class="lead">Split the lifecycle by <b>who is driving</b>. Where a human is thinking (requirements, spec, architecture), work interactively in VS Code. Where the work is mechanical and checkable (build, test, scan, package), run it in a pipeline. Connect the two with a <b>signed handoff contract</b> and surround both with one governance rail.</p>
+  <figure>
+  <svg viewBox="0 0 1000 670" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Two-plane enterprise ADLC architecture">
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    </defs>
+    <!-- governance rail -->
+    <rect x="10" y="10" width="980" height="58" rx="10" fill="#16233a"/>
+    <text x="500" y="33" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff" letter-spacing="1">GOVERNANCE RAIL (spans both planes)</text>
+    <text x="500" y="54" text-anchor="middle" font-size="11.5" fill="#dbe4f1">Enterprise AI Controls · MCP registry allowlist · LLM gateway (Bedrock / Azure, zero retention) · audit stream → SIEM · OTEL traces · MRM model inventory · DLP / MNPI rules</text>
+    <!-- plane 1 -->
+    <rect x="10" y="85" width="430" height="420" rx="12" fill="#e8f0fb" stroke="#1d5fa8" stroke-width="1.5"/>
+    <text x="25" y="110" font-size="14" font-weight="800" fill="#1d5fa8">PLANE 1 · Interactive design plane</text>
+    <text x="25" y="128" font-size="11.5" fill="#334155">VS Code + Copilot Enterprise · a human is in the loop</text>
+    <g font-size="12">
+      <rect x="30" y="140" width="390" height="44" rx="8" fill="#fff" stroke="#1d5fa8"/>
+      <text x="45" y="159" font-weight="700" fill="#16233a">Stage 1 · Elicit requirements</text>
+      <text x="45" y="176" fill="#5b3fa8" font-family="Consolas, Menlo, monospace" font-size="11">/grill-me  (BA agent ↔ business user)</text>
+      <rect x="30" y="194" width="390" height="44" rx="8" fill="#fff" stroke="#1d5fa8"/>
+      <text x="45" y="213" font-weight="700" fill="#16233a">Stage 2 · Spec + Jira epics / stories</text>
+      <text x="45" y="230" fill="#5b3fa8" font-family="Consolas, Menlo, monospace" font-size="11">/to-spec  /to-tickets  (Spec Kit)</text>
+      <rect x="30" y="248" width="390" height="34" rx="8" fill="#fdf6e1" stroke="#d4a017" stroke-width="1.5"/>
+      <text x="225" y="270" text-anchor="middle" font-weight="800" fill="#a16207">GATE 1 · Business + PO approve spec &amp; stories</text>
+      <rect x="30" y="292" width="390" height="44" rx="8" fill="#fff" stroke="#1d5fa8"/>
+      <text x="45" y="311" font-weight="700" fill="#16233a">Stage 3 · Architecture + UX (MUI design system)</text>
+      <text x="45" y="328" fill="#5b3fa8" font-family="Consolas, Menlo, monospace" font-size="11">/architecture-review  /ux-from-design</text>
+      <rect x="30" y="346" width="390" height="34" rx="8" fill="#fdf6e1" stroke="#d4a017" stroke-width="1.5"/>
+      <text x="225" y="368" text-anchor="middle" font-weight="800" fill="#a16207">GATE 2 · Arch + InfoSec approve ADR, threats, UX</text>
+    </g>
+    <g font-size="11.5" fill="#334155">
+      <text x="30" y="404">• Enterprise custom agents from .github-private</text>
+      <text x="30" y="423">• Parallel subagents (research, compare, review)</text>
+      <text x="30" y="442">• MCP via enterprise registry: Jira (Rovo), Figma,</text>
+      <text x="42" y="460">Storybook, GitHub read-only</text>
+      <text x="30" y="479">• Developer laptop never holds deploy credentials</text>
+    </g>
+    <!-- handoff -->
+    <rect x="452" y="210" width="96" height="176" rx="10" fill="#fdf6e1" stroke="#d4a017" stroke-width="1.5"/>
+    <g font-size="11" text-anchor="middle" fill="#a16207">
+      <text x="500" y="232" font-weight="800">HANDOFF</text>
+      <text x="500" y="247" font-weight="800">CONTRACT</text>
+      <text x="500" y="270">spec.md</text>
+      <text x="500" y="287">ADR + threat</text>
+      <text x="500" y="302">model</text>
+      <text x="500" y="320">UX→MUI map</text>
+      <text x="500" y="338">Jira label</text>
+      <text x="500" y="353">agent-ready</text>
+      <text x="500" y="373" font-weight="800">Gate 2 ✓</text>
+    </g>
+    <line x1="420" y1="363" x2="450" y2="300" stroke="#475569" stroke-width="1.8" marker-end="url(#a2)"/>
+    <line x1="548" y1="298" x2="578" y2="160" stroke="#475569" stroke-width="1.8" marker-end="url(#a2)"/>
+    <!-- plane 2 -->
+    <rect x="560" y="85" width="430" height="420" rx="12" fill="#e5f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="575" y="110" font-size="14" font-weight="800" fill="#0f766e">PLANE 2 · Autonomous execution plane</text>
+    <text x="575" y="128" font-size="11.5" fill="#334155">Harness / Jenkins / Actions (gh-aw) → Temporal at scale</text>
+    <rect x="580" y="140" width="390" height="34" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="775" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Orchestrator starts a versioned, idempotent run</text>
+    <line x1="775" y1="174" x2="775" y2="186" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+    <rect x="580" y="188" width="390" height="198" rx="10" fill="#fff" stroke="#0f766e" stroke-dasharray="6 4"/>
+    <text x="595" y="207" font-size="12" font-weight="800" fill="#0f766e">EPHEMERAL SANDBOX (VPC runner / ECS task / EKS pod)</text>
+    <text x="595" y="224" font-size="10.5" fill="#334155">read-only token · egress allowlist · short-lived OIDC · no prod creds</text>
+    <rect x="598" y="234" width="354" height="40" rx="8" fill="#f0ecfa" stroke="#5b3fa8"/>
+    <text x="775" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="#5b3fa8">Implementer agent (headless)</text>
+    <text x="775" y="267" text-anchor="middle" font-size="10.5" fill="#334155">Copilot cloud agent / Copilot CLI / Claude Agent SDK on Bedrock</text>
+    <line x1="775" y1="274" x2="775" y2="284" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+    <rect x="598" y="286" width="354" height="32" rx="8" fill="#e7f5ee" stroke="#047857"/>
+    <text x="775" y="307" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">verify.sh loop · max 5 iterations · budget cap</text>
+    <path d="M952,302 C985,302 985,254 954,254" fill="none" stroke="#047857" stroke-width="1.5" marker-end="url(#a2)"/>
+    <line x1="775" y1="318" x2="775" y2="328" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+    <rect x="598" y="330" width="354" height="44" rx="8" fill="#f0ecfa" stroke="#5b3fa8"/>
+    <text x="775" y="348" text-anchor="middle" font-size="12" font-weight="700" fill="#5b3fa8">Independent reviewer agent</text>
+    <text x="775" y="365" text-anchor="middle" font-size="10.5" fill="#334155">different model family · read-only · may not fix its own finding</text>
+    <line x1="775" y1="386" x2="775" y2="396" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+    <rect x="580" y="398" width="390" height="40" rx="8" fill="#e7f5ee" stroke="#047857"/>
+    <text x="775" y="416" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Security gates (deterministic)</text>
+    <text x="775" y="431" text-anchor="middle" font-size="10.5" fill="#334155">SonarQube · Veracode SAST/SCA · secrets scan · SBOM · image signing</text>
+    <line x1="775" y1="438" x2="775" y2="448" stroke="#475569" stroke-width="1.6" marker-end="url(#a2)"/>
+    <rect x="580" y="450" width="390" height="44" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="775" y="468" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Safe output: pipeline identity opens the PR</text>
+    <text x="775" y="484" text-anchor="middle" font-size="10.5" fill="#334155">the agent never holds a write token · Jira updated by pipeline</text>
+    <!-- bottom row -->
+    <line x1="775" y1="505" x2="775" y2="523" stroke="#475569" stroke-width="1.8" marker-end="url(#a2)"/>
+    <rect x="560" y="525" width="205" height="64" rx="10" fill="#fdf6e1" stroke="#d4a017" stroke-width="1.5"/>
+    <text x="662" y="548" text-anchor="middle" font-size="12" font-weight="800" fill="#a16207">GATE 3 · PR merge</text>
+    <text x="662" y="565" text-anchor="middle" font-size="11" fill="#a16207">CODEOWNERS review +</text>
+    <text x="662" y="580" text-anchor="middle" font-size="11" fill="#a16207">release approval</text>
+    <line x1="765" y1="557" x2="783" y2="557" stroke="#475569" stroke-width="1.8" marker-end="url(#a2)"/>
+    <rect x="785" y="525" width="205" height="64" rx="10" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="887" y="548" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">Harness / Jenkins deploy</text>
+    <text x="887" y="565" text-anchor="middle" font-size="11" fill="#334155">AWS ECS / EKS</text>
+    <text x="887" y="580" text-anchor="middle" font-size="11" fill="#334155">dev → UAT → prod</text>
+    <rect x="10" y="525" width="530" height="64" rx="10" fill="#e7f5ee" stroke="#047857" stroke-width="1.5"/>
+    <text x="275" y="548" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">EVIDENCE BUNDLE per change → S3 Object Lock (WORM)</text>
+    <text x="275" y="566" text-anchor="middle" font-size="11" fill="#334155">spec · ADR · skill/agent versions (git SHA) · model IDs · tool-call log</text>
+    <text x="275" y="581" text-anchor="middle" font-size="11" fill="#334155">verify.sh output · scan reports · SBOM · approvals with names and times</text>
+    <line x1="558" y1="557" x2="542" y2="557" stroke="#047857" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+    <!-- shared artifacts bar -->
+    <rect x="10" y="607" width="980" height="52" rx="10" fill="#fff" stroke="#16233a" stroke-width="2"/>
+    <text x="500" y="629" text-anchor="middle" font-size="12.5" font-weight="800" fill="#16233a">SAME ARTIFACTS ON BOTH PLANES (from the Phase 2 kit)</text>
+    <text x="500" y="648" text-anchor="middle" font-size="11.5" fill="#334155" font-family="Consolas, Menlo, monospace">.github/agents/*.agent.md · .github/skills/*/SKILL.md · *.instructions.md · AGENTS.md · scripts/verify.sh</text>
+  </svg>
+  <figcaption><b>Figure 2.</b> Plane 1 is where humans think, and Plane 2 is where machines prove. Only the handoff contract crosses between them, and only after Gate 2.</figcaption>
+  </figure>
+
+  <h3>Why two planes and not one?</h3>
+  <div class="grid g2">
+    <div class="card top-sky"><h4>Different risk, different runtime</h4>Spec and architecture work is <b>exploratory and conversational</b>, so it needs a human and an IDE. Build, test and scan work is <b>checkable</b>, so it belongs in a pipeline where every run is identical, logged and repeatable.</div>
+    <div class="card top-teal"><h4>Credentials stay where they belong</h4>Laptops hold only read scopes and design-time MCP. Write and deploy rights exist only in pipeline identities, separated by environment, and production credentials never reach an agent.</div>
+    <div class="card top-em"><h4>Evidence by construction</h4>Each Plane 2 run is a pipeline execution, so who, what, which model, which skill version and which scan result are captured automatically. An examiner does not have to trust an agent's own notes.</div>
+    <div class="card top-amber"><h4>Upgrade without re-platforming</h4>Plane 2's orchestrator can start as Harness/Jenkins or Actions and grow into Temporal later. The agent engine can change between Copilot, Claude and Codex. The artifacts stay the same.</div>
+  </div>
+
+  <div class="callout mcp"><span class="ttl">Four non-negotiable controls for Plane 2</span>
+  <ol>
+    <li><b>Read-only agent, write via safe outputs.</b> The agent produces a patch and a structured request, and a separate job with a scoped token applies it. GitHub Agentic Workflows implements this natively; in Harness/Jenkins, split it into two stages with different credentials.</li>
+    <li><b>Egress allowlist at the network layer</b> (proxy or VPC endpoints), covering MCP servers too, not only shell commands.</li>
+    <li><b>Bounded autonomy:</b> iteration cap, token/cost budget, wall-clock timeout, and automatic escalation to a human with the failing evidence attached.</li>
+    <li><b>Separation of duties:</b> a reviewer agent on a different model family, which may flag but not fix, plus human CODEOWNERS at Gate 3.</li>
+  </ol></div>
+</section>
+<!-- ============ S6 ============ -->
+<section class="chapter" id="s6">
+  <div class="chapter-head"><span class="chapter-num">06</span><div><div class="kicker">Patterns vs. runtime</div><h2>Keep vs. Drop: What Squad Taught Us</h2></div></div>
+  <p class="lead">Squad's lasting contribution is a set of <b>good ideas about agent teams</b>. Keep every idea, and re-implement each one with a platform primitive that your controls already cover.</p>
+  <div class="tbl-wrap"><table>
+    <tr><th style="width:22%">Squad pattern</th><th style="width:12%" class="c">Verdict</th><th>Enterprise re-implementation</th></tr>
+    <tr><td><b>Charters</b> (one identity per specialist)</td><td class="c"><span class="tag verify">KEEP</span></td><td><code>.github/agents/*.agent.md</code> with <code>description</code>, <code>tools</code>, <code>model</code>. Promote to <code>.github-private</code> for enterprise-wide agents, protected by a ruleset.</td></tr>
+    <tr><td><b>Scoped specialist roles</b></td><td class="c"><span class="tag verify">KEEP</span></td><td>Per-agent tool allow-lists (already in our 10 agents). Coordinator agents restrict delegation with the <code>agents:</code> frontmatter list.</td></tr>
+    <tr><td><b>Routing rules</b> (<code>routing.md</code>)</td><td class="c"><span class="tag verify">KEEP, but deterministic</span></td><td>Stage order lives in the <b>pipeline definition</b> (Harness/Jenkins/Actions YAML). LLM routing is allowed only <i>inside</i> a stage, never <i>between</i> gates.</td></tr>
+    <tr><td><b>Decision log</b> (<code>decisions.md</code>)</td><td class="c"><span class="tag verify">KEEP, as ADRs</span></td><td><code>docs/adr/NNNN-*.md</code>. Agents <i>propose</i> by PR and humans merge them. Immutable once accepted, superseded rather than edited.</td></tr>
+    <tr><td><b>Reviewer lockout</b> (author may not fix rejected work)</td><td class="c"><span class="tag verify">KEEP</span></td><td>A pipeline rule: the fix job runs a different agent than the author, and the reviewer runs on a different model family.</td></tr>
+    <tr><td><b>Ralph bounded loop</b></td><td class="c"><span class="tag verify">KEEP</span></td><td>A pipeline loop around <code>verify.sh</code> with max iterations, a budget and a timeout, which escalates to a human when it runs out.</td></tr>
+    <tr><td><b>Scribe</b> (session summaries)</td><td class="c"><span class="tag info">REPLACE</span></td><td>A pipeline-generated <b>evidence bundle</b> (Figure 2) plus PR descriptions from the PR template.</td></tr>
+    <tr><td><b>Ceremonies</b></td><td class="c"><span class="tag info">REPLACE</span></td><td>Jira workflow states and scheduled pipelines (nightly triage, weekly dependency updates).</td></tr>
+    <tr><td><b>Squad CLI as orchestrator / control plane</b></td><td class="c"><span class="tag risk">DROP</span></td><td>Replaced by the Plane 2 orchestrator. Optional on developer machines for learning only.</td></tr>
+    <tr><td><b><code>--yolo</code> / <code>ApproveAll</code></b></td><td class="c"><span class="tag risk">DROP</span></td><td>Never in the enterprise. Tool approval comes from scoped tools plus sandboxing, not blanket auto-approval.</td></tr>
+    <tr><td><b>Git-committed, mutable team memory shared across teams</b></td><td class="c"><span class="tag risk">DROP</span></td><td>Memory = specs, ADRs, instructions and skills, all changed by reviewed PR. No agent-writable "brain" file read by every agent.</td></tr>
+    <tr><td><b>Global <code>npm i -g</code> from a personal namespace</b></td><td class="c"><span class="tag risk">DROP</span></td><td>If Squad is used at all, pin the exact version, mirror it in Artifactory, and scan it.</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ S7 ============ -->
+<section class="chapter" id="s7">
+  <div class="chapter-head"><span class="chapter-num">07</span><div><div class="kicker">Your package</div><h2>Impact on the Phase 2 Starter Kit</h2></div></div>
+  <p class="lead">About 90% of the kit carries over unchanged. The changes concentrate in two places: <code>.squad/</code> becomes optional, and Plane 2 gets an explicit "agent job".</p>
+  <div class="grid g3">
+    <div class="card top-em"><h4>✅ Keep as-is</h4><ul style="margin:0;padding-left:1.1em;font-size:.88rem">
+      <li><code>copilot-instructions.md</code>, <code>AGENTS.md</code></li>
+      <li>7 scoped <code>*.instructions.md</code></li>
+      <li>10 <code>.agent.md</code> (least privilege)</li>
+      <li>9 skills in <code>.github/skills/</code></li>
+      <li><code>scripts/verify.sh</code> + CLI fallbacks</li>
+      <li>Dockerfiles, ECS, EKS Helm</li>
+      <li>Harness &amp; Jenkins pipelines, Gate 3</li>
+      <li>Templates + sample POC spec</li></ul></div>
+    <div class="card top-amber"><h4>✏️ Change</h4><ul style="margin:0;padding-left:1.1em;font-size:.88rem">
+      <li><code>.squad/decisions.md</code> → <code>docs/adr/</code></li>
+      <li><code>squad.config.json</code> <code>modelTiers</code> → agent <code>model:</code> frontmatter + pipeline variables</li>
+      <li><code>.vscode/mcp.json</code> → point at the enterprise MCP registry</li>
+      <li><code>bootstrap-adlc.sh</code> → Squad behind an opt-in <code>--with-squad</code> flag</li>
+      <li>Shared agents → <code>.github-private</code></li></ul></div>
+    <div class="card top-teal"><h4>➕ Add</h4><ul style="margin:0;padding-left:1.1em;font-size:.88rem">
+      <li>Plane 2 agent job: Actions/gh-aw <i>or</i> Harness/Jenkins stage (read-only agent → safe-output apply)</li>
+      <li><code>copilot-setup-steps.yml</code> for the cloud agent</li>
+      <li>Egress allowlist + VPC runner templates</li>
+      <li>Evidence-bundle step → S3 Object Lock</li>
+      <li>Handoff-contract check (spec + ADR + Gate 2 label)</li></ul></div>
+  </div>
+  <div class="callout prof"><span class="ttl">Why this is cheap</span><p>We designed the kit around <b>portable primitives</b> (agents, skills, instructions, one <code>verify.sh</code>) instead of around Squad's runtime. Swapping the orchestrator changes only the outer layer. This is the payoff of the principle in Handbook Ch. 2: <i>vendor the patterns, not the platform.</i></p></div>
+</section>
+
+<!-- ============ S8 ============ -->
+<section class="chapter" id="s8">
+  <div class="chapter-head"><span class="chapter-num">08</span><div><div class="kicker">Roadmap</div><h2>Migration Path: POC → Enterprise Production</h2></div></div>
+  <p class="lead">You do not have to choose on day one. Start fast, then move one control at a time, with a clear exit criterion for each phase.</p>
+  <figure>
+  <svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Migration path from POC to enterprise production">
+    <g>
+      <polygon points="10,20 232,20 252,55 232,90 10,90" fill="#5b3fa8"/>
+      <polygon points="257,20 479,20 499,55 479,90 257,90 277,55" fill="#1d5fa8"/>
+      <polygon points="504,20 726,20 746,55 726,90 504,90 524,55" fill="#0f766e"/>
+      <polygon points="751,20 973,20 993,55 973,90 751,90 771,55" fill="#16233a"/>
+    </g>
+    <g fill="#fff" text-anchor="middle">
+      <text x="126" y="50" font-size="15" font-weight="800">PHASE 0 · POC</text><text x="126" y="72" font-size="12">Weeks 0–4</text>
+      <text x="383" y="50" font-size="15" font-weight="800">PHASE 1 · Pilot</text><text x="383" y="72" font-size="12">Months 1–3</text>
+      <text x="630" y="50" font-size="15" font-weight="800">PHASE 2 · Production</text><text x="630" y="72" font-size="12">Months 3–6</text>
+      <text x="877" y="50" font-size="15" font-weight="800">PHASE 3 · Scale</text><text x="877" y="72" font-size="12">Months 6–12</text>
+    </g>
+    <g fill="#fff" stroke="#d6dde8">
+      <rect x="10" y="102" width="235" height="210" rx="10"/>
+      <rect x="257" y="102" width="235" height="210" rx="10"/>
+      <rect x="504" y="102" width="235" height="210" rx="10"/>
+      <rect x="751" y="102" width="235" height="210" rx="10"/>
+    </g>
+    <g font-size="12" fill="#1e293b">
+      <text x="24" y="130">• Synthetic data only</text>
+      <text x="24" y="160">• Native custom agents + skills</text>
+      <text x="24" y="190">• Squad optional: learn patterns</text>
+      <text x="24" y="220">• verify.sh = definition of done</text>
+      <text x="24" y="250">• Gates via PR + Jira (manual)</text>
+      <text x="24" y="280">• Baseline: cycle time, defects</text>
+      <text x="271" y="130">• Enterprise AI Controls on</text>
+      <text x="271" y="160">• Shared agents in .github-private</text>
+      <text x="271" y="190">• Cloud agent / gh-aw, non-prod</text>
+      <text x="271" y="220">• Harness/Jenkins Gate 3</text>
+      <text x="271" y="250">• Audit log stream → SIEM</text>
+      <text x="271" y="280">• Squad off the critical path</text>
+      <text x="518" y="130">• Sandboxed runners in AWS VPC</text>
+      <text x="518" y="160">• LLM gateway (Bedrock/Azure)</text>
+      <text x="518" y="190">• Evidence bundle → WORM</text>
+      <text x="518" y="220">• MRM model inventory + evals</text>
+      <text x="518" y="250">• Egress allowlist incl. MCP</text>
+      <text x="518" y="280">• Durable orchestrator if needed</text>
+      <text x="765" y="130">• Platform team, golden paths</text>
+      <text x="765" y="160">• Agent evals in CI per release</text>
+      <text x="765" y="190">• Cost + quality dashboards</text>
+      <text x="765" y="220">• Multi-repo / multi-team runs</text>
+      <text x="765" y="250">• Quarterly agent red-team</text>
+      <text x="765" y="280">• Temporal / MAF for long flows</text>
+    </g>
+    <g>
+      <rect x="10" y="324" width="235" height="62" rx="10" fill="#fdf6e1" stroke="#d4a017"/>
+      <rect x="257" y="324" width="235" height="62" rx="10" fill="#fdf6e1" stroke="#d4a017"/>
+      <rect x="504" y="324" width="235" height="62" rx="10" fill="#fdf6e1" stroke="#d4a017"/>
+      <rect x="751" y="324" width="235" height="62" rx="10" fill="#fdf6e1" stroke="#d4a017"/>
+    </g>
+    <g font-size="11.5" fill="#a16207">
+      <text x="22" y="344" font-weight="800">EXIT CRITERIA</text><text x="22" y="361">1 feature through all 3 gates;</text><text x="22" y="377">metrics baselined</text>
+      <text x="269" y="344" font-weight="800">EXIT CRITERIA</text><text x="269" y="361">InfoSec + MRM sign-off; 3 teams;</text><text x="269" y="377">no high/critical findings</text>
+      <text x="516" y="344" font-weight="800">EXIT CRITERIA</text><text x="516" y="361">Prod deploys via Plane 2;</text><text x="516" y="377">internal audit walkthrough passed</text>
+      <text x="763" y="344" font-weight="800">EXIT CRITERIA</text><text x="763" y="361">Agents run as a governed</text><text x="763" y="377">internal platform product</text>
+    </g>
+    <text x="10" y="414" font-size="12" font-weight="800" fill="#16233a">SQUAD USAGE</text>
+    <rect x="10" y="424" width="235" height="22" rx="6" fill="#5b3fa8"/>
+    <rect x="257" y="424" width="235" height="22" rx="6" fill="#f0ecfa" stroke="#5b3fa8" stroke-dasharray="5 3"/>
+    <rect x="504" y="424" width="482" height="22" rx="6" fill="#fff" stroke="#c3ccda" stroke-dasharray="3 4"/>
+    <g font-size="11.5" text-anchor="middle">
+      <text x="127" y="440" fill="#fff" font-weight="700">Optional accelerator / learning</text>
+      <text x="374" y="440" fill="#5b3fa8">Personal sandbox only</text>
+      <text x="745" y="440" fill="#64748b">Not in the delivery path. Its patterns live on in .github/ + pipeline</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 3.</b> Each phase adds one layer of platform-enforced control. Squad fades out of the delivery path, and its patterns remain.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ S9 ============ -->
+<section class="chapter" id="s9">
+  <div class="chapter-head"><span class="chapter-num">09</span><div><div class="kicker">Decide &amp; check</div><h2>Decision Guide, Self-Check &amp; Your Choices</h2></div></div>
+  <h3>When is each option the right call?</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th style="width:30%">If your situation is…</th><th>Choose</th></tr>
+    <tr><td>A solo developer or small team learning multi-agent patterns on synthetic data</td><td><span class="tag info">② Squad</span> Fast, legible and fun. Pin the version and avoid <code>--yolo</code> on any real repo.</td></tr>
+    <tr><td>A regulated firm that already has Copilot Enterprise and wants governed autonomy this quarter</td><td><span class="tag verify">① Native + CI</span> <b>Your case today.</b></td></tr>
+    <tr><td>Many teams, multi-repo changes, hours-long runs, strict exactly-once side effects</td><td><span class="tag verify">③ Durable orchestrator</span> Add it as Plane 2 grows. The Phase 1 artifacts carry over.</td></tr>
+    <tr><td>A best-in-class model or engine is needed for one stage (e.g. Claude for refactors) within the AWS boundary</td><td><span class="tag agent">④ as engine</span> Claude Agent SDK via Bedrock, invoked <i>by</i> Plane 2, not as a separate control plane.</td></tr>
+    <tr><td>The firm is AWS-first and wants a vendor-supported spec-driven IDE</td><td><span class="tag agent">④ Kiro Enterprise</span> Evaluate alongside ①. Note that it adds a second agent config dialect.</td></tr>
+  </table></div>
+
+  <h3>Self-check (answers at the end)</h3>
+  <ol>
+    <li>Why is "the coordinator is an LLM" a governance problem, even if the LLM is very good?</li>
+    <li>What is "infectious prompt injection", and which Squad file makes it possible?</li>
+    <li>In the Two-Plane Architecture, what is the only thing allowed to cross from Plane 1 to Plane 2?</li>
+    <li>Name two Squad patterns we keep and the platform primitive that replaces each runtime piece.</li>
+  </ol>
+
+  <h3>Your choices (pick one letter each)</h3>
+  <div class="mcq"><b>Q1. Copilot Enterprise setup</b><ol><li>Enterprise Managed Users (EMU) on GitHub.com</li><li>Standard GitHub Enterprise Cloud (non-EMU)</li><li>GHE Cloud with data residency</li><li>Not sure, need to check with the platform team</li></ol></div>
+  <div class="mcq"><b>Q2. Where may Plane 2 agents run?</b><ol><li>GitHub Actions (hosted runners) + Copilot cloud agent</li><li>Self-hosted runners in our AWS VPC only</li><li>Harness/Jenkins agents on EKS only</li><li>Mix: Actions for non-prod, VPC runners for anything touching internal systems</li></ol></div>
+  <div class="mcq"><b>Q3. Appetite for a durable orchestrator</b><ol><li>Not now. Harness/Jenkins/Actions are enough for the pilot</li><li>We already run Temporal (or similar), so use it</li><li>Evaluate Microsoft Agent Framework or LangGraph</li><li>Decide after Phase 1 metrics</li></ol></div>
+  <div class="mcq"><b>Q4. What should I do with the Phase 2 kit?</b><ol><li>Produce a v2 "Two-Plane" kit: Squad optional, add Plane 2 agent job, ADRs, evidence bundle</li><li>Keep v1 as is; add a separate Plane 2 add-on pack</li><li>Remove Squad entirely</li><li>Hold. I will discuss with InfoSec/MRM first</li></ol></div>
+
+  <div class="callout verify"><span class="ttl">Self-check answers</span>
+  <p><b>1.</b> Routing and permission decisions become probabilistic and prompt-influenced, so they cannot be proven to examiners or guaranteed against injection. <b>2.</b> Adversarial text summarised into shared memory (<code>.squad/decisions.md</code>, histories) persists and spreads to agents that never saw the original input. <b>3.</b> The handoff contract (approved spec, ADR, threat model, UX map, <code>agent-ready</code> label) after Gate 2. <b>4.</b> For example, charters become <code>.agent.md</code> files and the Ralph loop becomes a pipeline loop with caps. The Squad CLI is replaced by the Plane 2 orchestrator, and <code>decisions.md</code> by PR-reviewed ADRs.</p></div>
+</section>
+
+<section class="chapter" id="src">
+  <div class="chapter-head"><span class="chapter-num">§</span><div><div class="kicker">Evidence</div><h2>Sources (checked 26 Nov 2026)</h2></div></div>
+  <ol class="src">
+    <li>Squad repository and README: https://github.com/github/squad</li>
+    <li>Squad 2.0 CHANGELOG (2.0.0, 18 Nov 2026): https://github.com/github/squad/blob/dev/CHANGELOG.md</li>
+    <li>Brady Gaster, "Squad 2.0: One team, seven AI clients" (19 Nov 2026): https://www.bradygaster.com/writing/squad-2-0/</li>
+    <li>GitHub Blog, "How Squad runs coordinated AI agents inside your repository" (Mar 2026): https://github.blog/ai-and-ml/github-copilot/how-squad-runs-coordinated-ai-agents-inside-your-repository/</li>
+    <li>Squad docs, Architecture: https://github.github.com/squad/docs/concepts/architecture/</li>
+    <li>Squad docs, Production Security Hardening: https://github.github.com/squad/docs/features/security-hardening/</li>
+    <li>Squad docs, State Backends / Team State Storage: https://github.github.com/squad/docs/scenarios/team-state-storage/</li>
+    <li>VS Code, Use subagents: https://code.visualstudio.com/docs/agents/run/subagents</li>
+    <li>VS Code, Custom agent file reference: https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference</li>
+    <li>VS Code blog, "Your Home for Multi-Agent Development" (1.109, Feb 2026): https://code.visualstudio.com/blogs/2026/02/05/multi-agent-development/</li>
+    <li>GitHub Changelog, Enterprise AI Controls &amp; agent control plane GA (26 Feb 2026): https://github.blog/changelog/2026-02-26-enterprise-ai-controls-agent-control-plane-now-generally-available/</li>
+    <li>GitHub Docs, Preparing to use custom agents in your enterprise: https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/prepare-for-custom-agents</li>
+    <li>GitHub Docs, Monitoring agentic activity in your enterprise: https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/monitor-agentic-activity</li>
+    <li>GitHub Docs, Customizing the firewall for Copilot cloud agent: https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/use-copilot-agents/coding-agent/customize-the-agent-firewall</li>
+    <li>GitHub Well-Architected, Governing agents: https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/</li>
+    <li>GitHub Agentic Workflows, Security Architecture / Safe Outputs / Sandbox: https://github.github.com/gh-aw/introduction/architecture/</li>
+    <li>Claude Code, headless and Amazon Bedrock: https://code.claude.com/docs/en/headless · https://code.claude.com/docs/en/amazon-bedrock</li>
+    <li>Temporal, Claude Agent SDK integration: https://docs.temporal.io/develop/python/integrations/claude-agent-sdk</li>
+    <li>Microsoft Agent Framework 1.0: https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/</li>
+    <li>Kiro Enterprise: https://kiro.dev/enterprise/ · OpenHands Enterprise: https://docs.openhands.dev/enterprise</li>
+  </ol>
+  <div class="foot">Learner Pack · 01a Squad vs. Enterprise Alternatives · Prepared for Vikas G · 26 Nov 2026 · Parent: <a href="https://drive.google.com/file/d/1wzsN5IJcyHdoozkM4yohfcO7YzhGfDnu/view">Topic 01 Handbook</a> (adlc-enterprise-handbook.html) · Related: <a href="https://drive.google.com/file/d/13aBc0FPZ1gqyr1zQu50Ag0MvrBXGjXt2/view">Phase 2 Starter Kit</a> (adlc-copilot-starter-kit.zip) · <a href="https://docs.google.com/document/d/1PMdJd2WTFMT70-ufle5bHPhBkXxDACqV/edit">Learner Pack Index</a></div>
+</section>
+</main>
+</body>
+</html>

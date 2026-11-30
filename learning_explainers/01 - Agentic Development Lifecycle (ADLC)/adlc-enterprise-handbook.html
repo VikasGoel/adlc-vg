@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Agentic Development Lifecycle (ADLC) — Professor's Handbook · Learner Pack 01</title>
+<meta name="description" content="Phase 1 learning handbook: Enterprise ADLC POC with VS Code + GitHub Copilot, Squad, HVE Core, Spec Kit, pstack and Matt Pocock skills.">
+<style>
+:root{
+  --navy:#16233a; --navy-2:#24385a; --slate:#475569; --slate-2:#64748b; --ink:#1e293b; --muted:#64748b;
+  --line:#d6dde8; --paper:#ffffff; --bg:#f4f6fa; --tint:#eef2f8;
+  --amber:#a16207; --amber-2:#d4a017; --amber-bg:#fdf6e1; --amber-line:#e9cf86;
+  --teal:#0f766e; --teal-bg:#e5f4f1; --teal-line:#99d4ca;
+  --emerald:#047857; --emerald-bg:#e7f5ee; --emerald-line:#9fd8bd;
+  --rose:#9f1239; --rose-bg:#fcecef; --rose-line:#efb2c0;
+  --violet:#5b3fa8; --violet-bg:#f0ecfa; --violet-line:#c9bcef;
+  --sky:#1d5fa8; --sky-bg:#e8f0fb; --sky-line:#b5cdee;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans: "Segoe UI","Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  --mono: "Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.page{max-width:1040px;margin:0 auto;background:var(--paper);padding:56px 72px 80px;box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(22,35,58,.08)}
+h1,h2,h3,h4{font-family:var(--sans);color:var(--navy);line-height:1.25;letter-spacing:-.01em}
+h1{font-size:2.35rem;margin:.2em 0 .3em}
+h2{font-size:1.7rem;margin:0 0 .4em;padding-bottom:.35em;border-bottom:3px solid var(--navy)}
+h3{font-size:1.22rem;margin:1.8em 0 .5em;padding-left:.6em;border-left:4px solid var(--navy-2)}
+h4{font-size:1.02rem;margin:1.3em 0 .35em;color:var(--navy-2)}
+p{margin:.55em 0 .85em}
+a{color:var(--sky);text-decoration:none;border-bottom:1px dotted var(--sky-line)}
+a:hover{border-bottom-style:solid}
+code,kbd,pre{font-family:var(--mono);font-size:.84em}
+code{background:var(--tint);padding:.08em .35em;border-radius:4px;color:#0b3a6b}
+pre{background:#0f1b2d;color:#e6edf6;padding:14px 18px;border-radius:8px;overflow-x:auto;line-height:1.5;border-left:4px solid var(--teal)}
+pre code{background:none;color:inherit;padding:0}
+pre .c{color:#8fa3bd} pre .k{color:#f5c26b} pre .s{color:#9fe0c7}
+ul,ol{padding-left:1.4em} li{margin:.2em 0}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:.14em;font-size:.74rem;color:var(--slate-2);font-weight:700}
+.lead{font-size:1.12rem;color:#334155}
+.small{font-size:.86rem;color:var(--muted)}
+.chapter{margin-top:64px}
+.chapter-head{display:flex;gap:18px;align-items:flex-end;margin-bottom:10px}
+.chapter-num{font-family:var(--sans);font-weight:800;font-size:3.2rem;line-height:1;color:var(--tint);-webkit-text-stroke:1.5px var(--navy-2)}
+/* cover */
+.cover{background:linear-gradient(135deg,var(--navy) 0%,#22365a 60%,#2c4670 100%);color:#fff;border-radius:14px;padding:46px 48px 40px;margin:-8px 0 34px;position:relative;overflow:hidden}
+.cover h1{color:#fff;font-size:2.5rem;margin:.25em 0 .2em}
+.cover .kicker{color:#c9d6ea}
+.cover p{color:#dbe4f1;max-width:720px}
+.cover .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pill{display:inline-block;font-family:var(--sans);font-size:.74rem;font-weight:700;padding:.25em .7em;border-radius:999px;border:1px solid rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.08)}
+.tag{display:inline-block;font-family:var(--sans);font-size:.72rem;font-weight:700;padding:.12em .55em;border-radius:5px;margin:0 .15em .15em 0;vertical-align:1px}
+.tag.gate{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line)}
+.tag.mcp{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-line)}
+.tag.verify{background:var(--emerald-bg);color:var(--emerald);border:1px solid var(--emerald-line)}
+.tag.risk{background:var(--rose-bg);color:var(--rose);border:1px solid var(--rose-line)}
+.tag.agent{background:var(--violet-bg);color:var(--violet);border:1px solid var(--violet-line)}
+.tag.info{background:var(--sky-bg);color:var(--sky);border:1px solid var(--sky-line)}
+/* callouts */
+.callout{border-radius:10px;padding:14px 18px 12px 18px;margin:1.1em 0;border:1px solid var(--line);border-left-width:6px;background:#fafbfd}
+.callout .ttl{font-family:var(--sans);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;display:block}
+.callout p:last-child,.callout ul:last-child{margin-bottom:.2em}
+.callout.prof{background:var(--sky-bg);border-color:var(--sky-line);border-left-color:var(--sky)} .callout.prof .ttl{color:var(--sky)}
+.callout.gate{background:var(--amber-bg);border-color:var(--amber-line);border-left-color:var(--amber-2)} .callout.gate .ttl{color:var(--amber)}
+.callout.mcp{background:var(--teal-bg);border-color:var(--teal-line);border-left-color:var(--teal)} .callout.mcp .ttl{color:var(--teal)}
+.callout.verify{background:var(--emerald-bg);border-color:var(--emerald-line);border-left-color:var(--emerald)} .callout.verify .ttl{color:var(--emerald)}
+.callout.risk{background:var(--rose-bg);border-color:var(--rose-line);border-left-color:var(--rose)} .callout.risk .ttl{color:var(--rose)}
+.callout.fact{background:var(--violet-bg);border-color:var(--violet-line);border-left-color:var(--violet)} .callout.fact .ttl{color:var(--violet)}
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.84rem;line-height:1.42}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:700;vertical-align:bottom}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#f8fafc}
+td.c,th.c{text-align:center}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.d3{background:var(--navy)} .d2{background:#7d93b5} .d1{background:#d3dceb} .d0{background:transparent;border:1px dashed #c3ccda}
+/* figure */
+figure{margin:1.4em 0;padding:16px 16px 10px;border:1px solid var(--line);border-radius:12px;background:#fcfdff}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin-top:8px;text-align:center}
+figcaption b{color:var(--navy)}
+/* grid cards */
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;font-size:.93rem}
+.card h4{margin:.1em 0 .35em;font-size:.98rem}
+.card .small{display:block;margin-top:4px}
+.card.top-amber{border-top:5px solid var(--amber-2)} .card.top-teal{border-top:5px solid var(--teal)} .card.top-em{border-top:5px solid var(--emerald)} .card.top-navy{border-top:5px solid var(--navy)} .card.top-violet{border-top:5px solid var(--violet)} .card.top-rose{border-top:5px solid var(--rose)} .card.top-sky{border-top:5px solid var(--sky)}
+/* stage block */
+.stage{border:1px solid var(--line);border-radius:12px;margin:1.4em 0;overflow:hidden}
+.stage-h{display:flex;align-items:center;gap:12px;background:var(--tint);padding:10px 16px;border-bottom:1px solid var(--line)}
+.stage-n{font-family:var(--sans);font-weight:800;color:#fff;background:var(--navy);border-radius:8px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.stage-h h3{margin:0;padding:0;border:0;font-size:1.1rem}
+.stage-b{padding:6px 18px 12px}
+.io{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:.6em 0}
+.io div{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.86rem;font-family:var(--sans)}
+.io b{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--slate-2);margin-bottom:2px}
+/* tree */
+.tree{font-family:var(--mono);font-size:.8rem;line-height:1.55;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px 18px;white-space:pre;overflow-x:auto;color:#1e293b}
+.tree .d{color:var(--navy);font-weight:700} .tree .n{color:#7b8aa3} .tree .t{color:var(--teal)} .tree .a{color:var(--amber)} .tree .v{color:var(--violet)} .tree .e{color:var(--emerald)}
+/* toc */
+.toc{border:1px solid var(--line);border-radius:12px;padding:18px 26px;background:#fbfcfe;columns:2;column-gap:36px;font-family:var(--sans);font-size:.9rem}
+.toc h3{column-span:all;border:0;padding:0;margin:0 0 8px}
+.toc ol{margin:0;padding-left:1.2em} .toc li{break-inside:avoid;margin:.15em 0}
+.toc ol ol{list-style:lower-alpha;font-size:.86rem;color:var(--muted)}
+.toc a{border:0;color:var(--navy)}
+/* checklist */
+.check{list-style:none;padding-left:0}
+.check li{padding-left:1.7em;position:relative;margin:.35em 0}
+.check li:before{content:"";position:absolute;left:0;top:.28em;width:1em;height:1em;border:2px solid var(--navy-2);border-radius:3px;background:#fff}
+.qa{counter-reset:q}
+.mcq{border:1px dashed var(--slate-2);border-radius:10px;padding:10px 16px;margin:12px 0;background:#fff}
+.mcq b{font-family:var(--sans);color:var(--navy)}
+.mcq ol{list-style:upper-alpha;margin:.3em 0}
+.printbar{position:fixed;right:22px;bottom:22px;z-index:9;display:flex;gap:8px}
+.printbar button,.printbar a{font-family:var(--sans);font-weight:700;font-size:.85rem;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;box-shadow:0 6px 18px rgba(22,35,58,.25);border-bottom:0}
+.printbar a{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--sans);font-size:.78rem;color:var(--slate);margin:.4em 0 .2em}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--sans);font-size:.78rem;color:var(--muted)}
+.src li{font-size:.82rem;font-family:var(--sans);word-break:break-all}
+@media (max-width:820px){.page{padding:28px 20px}.g3,.g4{grid-template-columns:1fr 1fr}.toc{columns:1}.io{grid-template-columns:1fr}}
+
+/* ============ PRINT ============ */
+@page{size:A4;margin:16mm 14mm 18mm 14mm}
+@page :first{margin-top:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  html,body{background:#fff}
+  body{font-size:10.3pt;line-height:1.48}
+  .page{max-width:none;margin:0;padding:0;box-shadow:none}
+  .printbar,.no-print{display:none !important}
+  a{color:var(--ink);border:0}
+  .chapter{margin-top:0;page-break-before:always;break-before:page}
+  h2{font-size:17pt} h3{font-size:12.5pt} h4{font-size:11pt}
+  h2,h3,h4{page-break-after:avoid;break-after:avoid}
+  figure,table,.callout,pre,.card,.stage-h,.io,.tree,.mcq,.toc li,tr{page-break-inside:avoid;break-inside:avoid}
+  .stage{break-inside:auto}
+  p,li{orphans:3;widows:3}
+  pre{font-size:8.2pt;white-space:pre-wrap;word-break:break-word}
+  .tree{font-size:7.8pt;white-space:pre-wrap}
+  table{font-size:8.3pt}
+  th,td{padding:5px 7px}
+  figure{padding:8px;border-color:#cfd7e3}
+  .cover{margin:0 0 18px;border-radius:8px}
+  .toc{columns:2;font-size:9pt}
+  .g2{grid-template-columns:repeat(2,1fr) !important}.g3{grid-template-columns:repeat(3,1fr) !important}.g4{grid-template-columns:repeat(4,1fr) !important}
+  .io{grid-template-columns:1fr 1fr 1fr !important}
+  .card{font-size:9.2pt}
+  .toc a::after{content:""}
+}
+</style>
+</head>
+<body>
+<div class="printbar no-print">
+  <a href="#toc">Contents</a>
+  <button type="button" onclick="window.print()">🖨 Print / Save as PDF</button>
+</div>
+<main class="page">
+<header class="cover">
+  <div class="kicker">Learner Pack · Topic 01 · Phase 1 (Understanding &amp; Solutioning)</div>
+  <h1>The Enterprise Agentic Development Lifecycle</h1>
+  <p style="font-size:1.15rem;margin-top:0">A professor's handbook for building an autonomous, auditable, requirement-to-deployment agent team inside <b>VS Code + GitHub Copilot</b> for a regulated investment-management firm.</p>
+  <p>Synthesizes <b>Squad</b> (Brady Gaster), <b>Microsoft HVE Core</b>, <b>GitHub Spec Kit</b> (Spec-Driven Development), <b>pstack</b> (Lauren Tan / poteto) and <b>Matt Pocock's skills</b> into one hybrid reference stack — then maps it onto React/MUI, Spring Boot, FastAPI, PostgreSQL, Databricks, MQ, Jira Cloud, GitHub Cloud, Figma, SonarQube, Veracode, Harness/Jenkins and AWS ECS/EKS/EC2.</p>
+  <div class="meta">
+    <span class="pill">Prepared for: Vikas G · AI Architect</span>
+    <span class="pill">Edition: 26 Nov 2026</span>
+    <span class="pill">Facts verified against live docs, Nov 2026</span>
+    <span class="pill">Print-ready · offline · zero external dependencies</span>
+  </div>
+</header>
+
+<div class="grid g3">
+  <div class="card top-amber"><h4>🟨 Amber = Human gate</h4>Where a named human must approve before agents proceed. You chose three gates: Spec/Jira, Architecture, PR Merge.</div>
+  <div class="card top-teal"><h4>🟦 Teal = Tools &amp; MCP</h4>How agents reach Jira, GitHub, Figma, Storybook, SonarQube and Veracode — via MCP servers or CLI/CI fallbacks.</div>
+  <div class="card top-em"><h4>🟩 Emerald = Verification</h4>Deterministic evidence: tests, quality gates, scans, SBOMs. Agents may <i>claim</i>; only verification <i>proves</i>.</div>
+</div>
+
+<nav class="toc" id="toc" style="margin-top:26px">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#ch1">Foundations — From Autocomplete to the ADLC</a>
+      <ol><li><a href="#ch1-evo">The four eras (visual)</a></li><li><a href="#ch1-principles">Five load-bearing principles</a></li><li><a href="#ch1-mental">The factory mental model</a></li></ol></li>
+    <li><a href="#ch2">Framework &amp; Pattern Synthesis</a>
+      <ol><li><a href="#ch2-each">What each framework really is (verified)</a></li><li><a href="#ch2-compare">Comparison table</a></li><li><a href="#ch2-hybrid">Hybrid Enterprise Reference Stack</a></li></ol></li>
+    <li><a href="#ch3">The 8-Stage ADLC &amp; Three Human Gates</a>
+      <ol><li><a href="#ch3-swim">Swimlane diagram</a></li><li><a href="#ch3-stages">Stage-by-stage walkthrough</a></li><li><a href="#ch3-pyramid">Verification pyramid</a></li></ol></li>
+    <li><a href="#ch4">Enterprise Component Matrix</a>
+      <ol><li><a href="#ch4-matrix">When each concern activates</a></li><li><a href="#ch4-topo">System topology diagram</a></li></ol></li>
+    <li><a href="#ch5">Agent Team Design &amp; Model Routing</a>
+      <ol><li><a href="#ch5-orch">Orchestration diagram</a></li><li><a href="#ch5-roster">Agent roster</a></li><li><a href="#ch5-models">Model routing table</a></li></ol></li>
+    <li><a href="#ch6">Tool Integration — MCP + CLI/CI Fallback</a>
+      <ol><li><a href="#ch6-pattern">Dual-pattern diagram</a></li><li><a href="#ch6-tools">Per-tool patterns</a></li><li><a href="#ch6-sec">Regulated MCP security controls</a></li></ol></li>
+    <li><a href="#ch7">VS Code + Copilot Workspace Blueprint</a>
+      <ol><li><a href="#ch7-tree">Folder-tree blueprint</a></li><li><a href="#ch7-files">Anatomy of key files</a></li><li><a href="#ch7-roadmap">4-week POC roadmap</a></li></ol></li>
+    <li><a href="#ch8">Phase 2 Preview — Import-Ready Package Checklist</a></li>
+    <li><a href="#appx">Appendix — Self-check, open questions, glossary, sources</a></li>
+  </ol>
+</nav>
+
+<div class="callout prof">
+  <span class="ttl">How to read this handbook</span>
+  <p>Each chapter climbs one rung: <b>intuition → mechanism → enterprise design → concrete files</b>. If you only have 20 minutes, read Chapter 1's principles, the Chapter 3 swimlane, and the Chapter 2 hybrid stack. Everything else is the "why" and "how" behind those three pictures.</p>
+</div>
+
+<!-- ===================== CHAPTER 1 ===================== -->
+<section class="chapter" id="ch1">
+  <div class="chapter-head"><span class="chapter-num">01</span><div><div class="kicker">Foundations</div><h2>From AI Autocomplete to the Agentic Development Lifecycle</h2></div></div>
+
+  <p class="lead">Start with one question that frames everything: <b>who holds the plan?</b> In each era of AI-assisted coding, the plan moved further from the human's head and further into durable, checkable artifacts. The ADLC is simply the era where the plan, the evidence and the approvals all live in the repository.</p>
+
+  <h3 id="ch1-evo">1.1 The four eras — a staircase of delegated autonomy</h3>
+  <figure>
+  <svg viewBox="0 0 960 400" role="img" aria-label="Staircase of four eras of AI-assisted development">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    </defs>
+    <line x1="60" y1="360" x2="930" y2="360" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="60" y1="360" x2="60" y2="30" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="495" y="390" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" fill="#475569">Unit of delegation grows: token → answer → task → feature (requirement → deploy)</text>
+    <text x="26" y="200" text-anchor="middle" font-family="Segoe UI,Arial" font-size="13" fill="#475569" transform="rotate(-90 26 200)">Autonomy &amp; need for governance</text>
+    <!-- steps -->
+    <g font-family="Segoe UI,Arial">
+      <rect x="80" y="290" width="200" height="70" rx="8" fill="#e2e8f0" stroke="#94a3b8"/>
+      <text x="180" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">① Tab Autocomplete</text>
+      <text x="180" y="335" text-anchor="middle" font-size="12" fill="#334155">Predicts next lines</text>
+      <text x="180" y="351" text-anchor="middle" font-size="11" fill="#64748b">Plan: 100% in your head</text>
+
+      <rect x="290" y="220" width="200" height="140" rx="8" fill="#dbe5f3" stroke="#7d93b5"/>
+      <text x="390" y="245" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">② Chat Assistant</text>
+      <text x="390" y="265" text-anchor="middle" font-size="12" fill="#334155">Answers &amp; snippets</text>
+      <text x="390" y="281" text-anchor="middle" font-size="11" fill="#64748b">Plan: in your head,</text>
+      <text x="390" y="295" text-anchor="middle" font-size="11" fill="#64748b">pasted into a prompt</text>
+
+      <rect x="500" y="140" width="200" height="220" rx="8" fill="#c7d6ec" stroke="#5b77a3"/>
+      <text x="600" y="165" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">③ Single Agent</text>
+      <text x="600" y="185" text-anchor="middle" font-size="12" fill="#334155">Edits files, runs tools</text>
+      <text x="600" y="201" text-anchor="middle" font-size="11" fill="#64748b">Plan: in one chat's context</text>
+      <text x="600" y="217" text-anchor="middle" font-size="11" fill="#64748b">(evaporates on reset)</text>
+      <text x="600" y="245" text-anchor="middle" font-size="11" fill="#9f1239">Failure mode: context rot,</text>
+      <text x="600" y="259" text-anchor="middle" font-size="11" fill="#9f1239">"plausible" not "proven"</text>
+
+      <rect x="710" y="50" width="210" height="310" rx="8" fill="#16233a" stroke="#16233a"/>
+      <text x="815" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">④ Spec-Driven</text>
+      <text x="815" y="94" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Multi-Agent Team (ADLC)</text>
+      <text x="815" y="118" text-anchor="middle" font-size="12" fill="#c9d6ea">Plan lives in the repo:</text>
+      <text x="815" y="134" text-anchor="middle" font-size="12" fill="#c9d6ea">spec · ADRs · tickets · tests</text>
+      <rect x="730" y="150" width="170" height="26" rx="5" fill="#fdf6e1"/><text x="815" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#a16207">3 human gates</text>
+      <rect x="730" y="182" width="170" height="26" rx="5" fill="#e5f4f1"/><text x="815" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">MCP tools + CLI/CI</text>
+      <rect x="730" y="214" width="170" height="26" rx="5" fill="#e7f5ee"/><text x="815" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Deterministic verification</text>
+      <rect x="730" y="246" width="170" height="26" rx="5" fill="#f0ecfa"/><text x="815" y="264" text-anchor="middle" font-size="12" font-weight="700" fill="#5b3fa8">Specialist agents + memory</text>
+      <text x="815" y="300" text-anchor="middle" font-size="11" fill="#c9d6ea">Survives context resets,</text>
+      <text x="815" y="315" text-anchor="middle" font-size="11" fill="#c9d6ea">people, and audits</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 1.1</b> — Every step up the staircase delegates a bigger unit of work. Governance must grow in proportion, or autonomy turns into risk.</figcaption>
+  </figure>
+
+  <div class="callout prof">
+    <span class="ttl">Professor's intuition</span>
+    <p>Think of an agent as a brilliant contractor with <b>amnesia</b> and <b>no sense of when to stop</b>. Every framework in this handbook is a different cure for those two illnesses: written memory (specs, decisions, history files) cures amnesia; executable checks (tests, quality gates, scans) and human gates cure the "doesn't know when it's done or wrong" problem.</p>
+  </div>
+
+  <h3 id="ch1-principles">1.2 Five load-bearing principles</h3>
+  <div class="grid g2">
+    <div class="card top-sky"><h4>1 · Context Engineering</h4>The model only knows what is in its window. Curate it: always-on rules (<code>copilot-instructions.md</code>), file-scoped rules (<code>*.instructions.md</code> with <code>applyTo</code> globs), on-demand skills (<code>SKILL.md</code>), a shared glossary (<code>GLOSSARY.md</code>), and <b>fresh contexts per task</b>. Less, sharper context beats more context.<span class="small">Sources: VS Code customization docs; Matt Pocock "shared language"; Ralph "one item per loop".</span></div>
+    <div class="card top-navy"><h4>2 · Spec as Source of Truth</h4>Code is a <i>derivative</i> of the spec. If behavior changes, the spec changes first. Specs carry acceptance criteria in Given/When/Then form, which become tests and Jira acceptance fields — one thread from requirement to evidence.<span class="small">Sources: GitHub Spec Kit; Matt Pocock <code>/to-spec</code>.</span></div>
+    <div class="card top-em"><h4>3 · Deterministic Verification Loops</h4>Agents are non-deterministic; your checks must not be. Types, red-green-refactor tests, contract tests, SonarQube gate, Veracode policy, lint. "Done" is defined by green evidence, never by the agent's say-so.<span class="small">Sources: pstack <code>principle-prove-it-works</code>; HVE Core "completion only after evidence".</span></div>
+    <div class="card top-amber"><h4>4 · Bounded Autonomy</h4>Autonomy inside a box: tool allow-lists per agent, read-only vs write MCP scopes, iteration caps, sandboxed branches, and <b>human gates at one-way doors</b>. VS Code's own docs warn: <i>"A 'do not edit' instruction alone is not a permission boundary."</i> Enforce with tool configuration, not prose.</div>
+    <div class="card top-violet" style="grid-column:1/-1"><h4>5 · Auditability (non-negotiable in investment management)</h4>Every decision, prompt-skill version, model ID, tool call, scan result and approval must be reconstructable months later for model-risk, SEC/FINRA-style books-and-records, SOX change management and internal audit. Put it in git (<code>.squad/decisions.md</code>, ADRs, <code>.copilot-tracking/</code> records), Jira (approvals as transitions), and CI logs (signed SBOMs, scan reports). <b>If an auditor can't replay it, it didn't happen.</b></div>
+  </div>
+
+  <h3 id="ch1-mental">1.3 The factory mental model</h3>
+  <p>Picture a modern factory. <b>Blueprints</b> (specs, ADRs, API contracts) are drawn and signed off before production. <b>Specialist stations</b> (agents) each do one job with their own tools. <b>Quality-control stations</b> (tests, SonarQube, Veracode) sit between every station, and an item that fails QC goes back — automatically — to the station that produced it. <b>Supervisors</b> (your three human gates) sign at the points where a mistake becomes expensive to reverse. And a <b>logbook</b> (git + Jira + CI) records everything for the inspector.</p>
+  <div class="callout verify"><span class="ttl">The one-sentence ADLC</span><p>Humans decide <i>what</i> and <i>whether</i>; agents do the <i>how</i>; deterministic tools decide <i>whether it's true</i>; and the repository remembers <i>everything</i>. HVE Core puts it best: <b>"AI carries the rules, humans keep the judgment."</b></p></div>
+</section>
+<!-- ===================== CHAPTER 2 ===================== -->
+<section class="chapter" id="ch2">
+  <div class="chapter-head"><span class="chapter-num">02</span><div><div class="kicker">Synthesis</div><h2>Framework &amp; Pattern Synthesis</h2></div></div>
+  <p class="lead">These five are not competitors. Each one is excellent at a different <b>layer</b> of the problem — team structure, workflow discipline, artifact contracts, engineering rigor, and requirement alignment. The architect's job is to stack them so each does what it is best at.</p>
+
+  <div class="callout fact"><span class="ttl">Verified facts that change the design (Nov 2026)</span>
+  <ul>
+    <li><b>VS Code harnesses:</b> the <i>Local</i> chat harness is <b>deprecated and will be removed in February 2027</b>. Prompt files (<code>.prompt.md</code>) and custom-agent <code>handoffs</code> run <b>only</b> in the Local harness. ⇒ Build every reusable workflow as a <b>skill</b> (<code>.github/skills/&lt;name&gt;/SKILL.md</code>); keep <code>.prompt.md</code> files only as thin, optional shortcuts.</li>
+    <li><b>Matt Pocock renamed skills:</b> <code>write-a-prd</code> → <b><code>/to-spec</code></b>, <code>prd-to-issues</code> → <b><code>/to-tickets</code></b>. <code>/grill-me</code>, <code>/grill-with-docs</code>, <code>/tdd</code> remain; new: <code>/implement</code>, <code>/implement-spec</code>, <code>/code-review</code>, <code>/pr</code>, <code>/wayfinder</code>.</li>
+    <li><b>Squad's canonical home</b> is now <code>github/squad</code> (<code>bradygaster/squad</code> is Brady's fork); CLI is <code>@bradygaster/squad-cli</code> (Node ≥ 22.5).</li>
+    <li><b>Veracode has no official MCP server</b>; only community, unsupported ones exist. ⇒ Veracode runs via <b>CLI + CI gate</b> in our design. SonarQube, Atlassian (Rovo), GitHub, Figma and Storybook all have official MCP servers.</li>
+    <li>"<b>Spectrum</b> development": no framework by that name could be verified; this handbook treats it as <b>Spec-Driven Development via GitHub Spec Kit</b>. Please confirm (see Appendix).</li>
+  </ul></div>
+
+  <h3 id="ch2-each">2.1 What each framework really is</h3>
+
+  <h4>A · Squad — "a persistent AI engineering team that lives in your repo" (Brady Gaster)</h4>
+  <div class="grid g2">
+    <div class="card top-violet"><b>Core idea.</b> <code>squad init</code> scaffolds a <code>.squad/</code> folder: <code>team.md</code> (roster), <code>routing.md</code> (who handles what), <code>decisions.md</code> (shared brain), <code>agents/{name}/charter.md</code> + <code>history.md</code> (identity + accumulated project knowledge), a silent <b>Scribe</b> that logs decisions, <code>skills/</code>, <code>log/</code> and <code>orchestration-log/</code>. Commit it — anyone who clones gets the team <i>with its memory</i>.</div>
+    <div class="card top-violet"><b>How it runs.</b> In VS Code, pick the <b>Squad</b> agent in Copilot Chat (or <code>copilot --agent squad</code> in the CLI). A coordinator fans work out <b>in parallel</b> to specialists, each in its own context. <b>Ralph</b> (<code>squad watch --execute</code>) polls issues and dispatches agents, with a 4-tier escalation and overnight pause. Model tiers are "quality-first": premium for architecture/review, standard for code, fast for mechanical work.</div>
+  </div>
+  <p class="small"><b>Enterprise note:</b> the README suggests <code>--yolo</code> to skip tool approvals. In a regulated firm, replace that with explicit per-agent tool allow-lists and a sandboxed runner. Squad also supports <code>squad scrub-emails</code> and <code>squad externalize</code> (state outside the tree) — useful for privacy hygiene.</p>
+
+  <h4>B · Microsoft HVE Core — "AI carries the rules, humans keep the judgment"</h4>
+  <div class="grid g2">
+    <div class="card top-sky"><b>Core idea.</b> An opinionated agentic-SDLC framework of <b>agents, instructions (~80 standards), and skills</b> that inject security, compliance, architecture-review and org practice into the workflow. Installed as a VS Code/Copilot CLI plugin (<code>copilot plugin install hve-core@hve-core</code>) or Marketplace extension.</div>
+    <div class="card top-sky"><b>RPI workflow.</b> <code>/rpi-research</code> (read-only evidence) → <code>/rpi-plan</code> (phased plan with <code>Pxx-Txx</code> task IDs + automatic critique: Pass / Revise / Blocked) → <code>/rpi-implement</code> (checkboxes flip only after evidence) → <code>/rpi-review</code> + <code>/rpi-refine</code> (acceptance &amp; subtractive simplification). Durable records in <code>.copilot-tracking/</code>. Plus <code>/rpi-challenger</code> for assumption-busting.</div>
+  </div>
+  <p class="small"><b>Enterprise note:</b> Microsoft explicitly cautions it is "best treated as a source of patterns and learning rather than a stable platform… or production dependency" and recommends forking via <code>/hve-builder</code>. ⇒ We <b>vendor the patterns</b> into your own repo template rather than depend on the plugin.</p>
+
+  <h4>C · Spec-Driven Development — GitHub Spec Kit</h4>
+  <div class="grid g2">
+    <div class="card top-navy"><b>Core idea.</b> The specification is the primary artifact; plans, tasks and code are derived from it. Install: <code>uv tool install specify-cli</code>, then <code>specify init &lt;proj&gt; --integration copilot</code>.</div>
+    <div class="card top-navy"><b>Loop.</b> <code>/speckit-constitution</code> (non-negotiable principles) → <code>/speckit-specify</code> (what &amp; why) → <code>/speckit-plan</code> (how, tech choices) → <code>/speckit-tasks</code> → <code>/speckit-implement</code> → <code>/speckit-converge</code> (repeat until "Converged"). Enterprise hooks: <b>presets</b> to "enforce organizational or regulatory standards", <b>extensions</b> for quality gates, <b>private catalogs</b>, and <b>air-gapped</b> installs.</div>
+  </div>
+
+  <h4>D · pstack — Lauren Tan (poteto), engineering rigor as skills</h4>
+  <div class="grid g2">
+    <div class="card top-rose"><b>Core idea.</b> "Write less, but higher quality code" and "fearless parallelism": skills you can trust to run unattended. Entry point <code>/poteto-mode</code> routes to playbooks. Ships as a Cursor plugin; standalone mirror <code>npx skills add backnotprop/pstack</code> installs plain Agent Skills into other agents (Agent Skills is an open standard that Copilot reads from <code>.github/skills/</code>).</div>
+    <div class="card top-rose"><b>Skills we borrow.</b> <code>interrogate</code> (adversarial multi-model review), <code>blast-radius</code> (what else could break — proven by running code), <code>architect</code> + <code>arena</code> (sketch types; N competing designs), <code>create-verification-skill</code>, <code>show-me-your-work</code> (decision trail), <code>why</code>/<code>how</code>, and principles such as <i>prove-it-works, fix-root-causes, boundary-discipline, make-operations-idempotent, type-system-discipline</i>.</div>
+  </div>
+
+  <h4>E · Matt Pocock's skills — alignment first, then small verified steps</h4>
+  <div class="grid g2">
+    <div class="card top-amber"><b>Core idea.</b> "Skills for real engineers, not vibe coding" — small, composable, model-agnostic. Fixes four failure modes: misalignment (<code>/grill-me</code>, <code>/grill-with-docs</code> builds <code>GLOSSARY.md</code> + ADRs), verbosity (shared language), broken code (<code>/tdd</code> red-green-refactor, <code>/diagnosing-bugs</code>), ball of mud (<code>/improve-codebase-architecture</code>, deep modules).</div>
+    <div class="card top-amber"><b>Pipeline.</b> <code>/grill-with-docs</code> → <code>/to-spec</code> (publish to tracker) → <code>/to-tickets</code> (tracer-bullet tickets with blocking edges) → <code>/implement</code> or <code>/implement-spec</code> (parallel subagents over the ready frontier) → <code>/code-review</code> (Standards axis + Spec axis) → <code>/pr</code>. Copilot install: <code>copilot plugin marketplace add mattpocock/skills</code>.</div>
+  </div>
+  <div class="callout prof"><span class="ttl">Side-bar: the "Ralph Wiggum" autonomous loop</span>
+  <p>Coined by Geoffrey Huntley ("in its purest form, Ralph is a Bash loop") and popularised by Matt Pocock: run a coding agent with a <b>fresh context</b> repeatedly, <b>one item per loop</b>, against a <code>prd.json</code> of stories with <code>"passes": false</code>; append to <code>progress.txt</code>; commit each step; <b>keep CI green</b>; stop at a max iteration count or when all stories pass. Squad's "Ralph" watch mode is the team-scale version. In our design, Ralph runs <i>only between Gate 2 and Gate 3</i>, inside a sandbox, with iteration caps.</p></div>
+
+  <h3 id="ch2-compare">2.2 Side-by-side comparison</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Dimension</th><th>Squad</th><th>HVE Core</th><th>Spec Kit (SDD)</th><th>pstack</th><th>Matt Pocock</th></tr>
+    <tr><td><b>Primary layer</b></td><td>Team &amp; orchestration</td><td>Workflow &amp; governance</td><td>Artifact contracts</td><td>Engineering rigor</td><td>Alignment &amp; TDD discipline</td></tr>
+    <tr><td><b>Unit of work</b></td><td>Issue → parallel agents</td><td>Task through R→P→I→R</td><td>Feature spec → tasks</td><td>Task via playbook</td><td>Ticket / vertical slice</td></tr>
+    <tr><td><b>Memory</b></td><td><code>decisions.md</code>, per-agent <code>history.md</code></td><td><code>.copilot-tracking/</code> records</td><td><code>specs/</code>, constitution</td><td>Decision trail, verification skills</td><td><code>GLOSSARY.md</code>, ADRs, <code>progress.txt</code></td></tr>
+    <tr><td><b>Human control</b></td><td>Human-led; ceremonies; approvals</td><td>Plan critique; review records</td><td>Review each phase</td><td><code>/in-your-own-words</code>, gates on one-way doors</td><td>Grilling before code</td></tr>
+    <tr><td><b>Verification</b></td><td>Tester agent; PR checks</td><td>Evidence before checkbox</td><td><code>/speckit-converge</code></td><td><code>interrogate</code>, <code>blast-radius</code>, prove-it-works</td><td>Red-green-refactor; CI green</td></tr>
+    <tr><td><b>Copilot fit</b></td><td>Native agent + CLI</td><td>Native plugin</td><td><code>--integration copilot</code></td><td>Agent Skills (portable)</td><td>Copilot plugin</td></tr>
+    <tr><td><b>Enterprise caution</b></td><td>Avoid <code>--yolo</code></td><td>Fork, don't depend</td><td>Review community extensions</td><td>Cursor-first; adapt subagent calls</td><td>Pin versions; adapt tracker to Jira</td></tr>
+    <tr><td><b>We use it for</b></td><td>Roster, routing, memory, Ralph</td><td>RPI phases, critique, standards</td><td>Constitution, spec/plan/tasks</td><td>Review, blast radius, verification</td><td>Grill, to-spec, to-tickets, TDD</td></tr>
+  </table></div>
+
+  <h3 id="ch2-hybrid">2.3 The Hybrid Enterprise Reference Stack</h3>
+  <figure>
+  <svg viewBox="0 0 960 470" role="img" aria-label="Layered hybrid reference stack">
+    <g font-family="Segoe UI,Arial">
+      <rect x="20" y="10" width="920" height="54" rx="8" fill="#fdf6e1" stroke="#d4a017" stroke-width="1.5"/>
+      <text x="40" y="34" font-size="14" font-weight="800" fill="#a16207">L6 · HUMAN GOVERNANCE</text>
+      <text x="40" y="53" font-size="12" fill="#5b4a1a">Gate 1 Spec/Jira · Gate 2 Architecture · Gate 3 PR Merge &amp; Release — CODEOWNERS, branch protection, Jira transitions, Harness/Jenkins approvals</text>
+
+      <rect x="20" y="74" width="920" height="54" rx="8" fill="#f0ecfa" stroke="#5b3fa8" stroke-width="1.5"/>
+      <text x="40" y="98" font-size="14" font-weight="800" fill="#5b3fa8">L5 · TEAM ORCHESTRATION — Squad</text>
+      <text x="40" y="117" font-size="12" fill="#3b2a6e">.squad/ roster · routing · decisions.md · per-agent charter &amp; history · Scribe · Ralph (bounded) · model tiers</text>
+
+      <rect x="20" y="138" width="450" height="64" rx="8" fill="#e8f0fb" stroke="#1d5fa8" stroke-width="1.5"/>
+      <text x="40" y="162" font-size="14" font-weight="800" fill="#1d5fa8">L4a · WORKFLOW — HVE Core RPI</text>
+      <text x="40" y="181" font-size="12" fill="#1b3a66">Research → Plan (+critique) → Implement → Review/Refine</text>
+      <text x="40" y="196" font-size="11" fill="#1b3a66">.copilot-tracking/ evidence records</text>
+      <rect x="490" y="138" width="450" height="64" rx="8" fill="#e8f0fb" stroke="#1d5fa8" stroke-width="1.5"/>
+      <text x="510" y="162" font-size="14" font-weight="800" fill="#1d5fa8">L4b · ARTIFACTS — Spec Kit</text>
+      <text x="510" y="181" font-size="12" fill="#1b3a66">constitution · spec.md · plan.md · tasks.md · converge</text>
+      <text x="510" y="196" font-size="11" fill="#1b3a66">Firm preset = regulatory standards baked in</text>
+
+      <rect x="20" y="212" width="450" height="64" rx="8" fill="#fdecef" stroke="#9f1239" stroke-width="1.5"/>
+      <text x="40" y="236" font-size="14" font-weight="800" fill="#9f1239">L3a · ALIGNMENT &amp; TDD — Matt Pocock</text>
+      <text x="40" y="255" font-size="12" fill="#5c1024">grill-with-docs · to-spec · to-tickets · tdd · code-review</text>
+      <text x="40" y="270" font-size="11" fill="#5c1024">GLOSSARY.md (fund/portfolio/trade domain language)</text>
+      <rect x="490" y="212" width="450" height="64" rx="8" fill="#fdecef" stroke="#9f1239" stroke-width="1.5"/>
+      <text x="510" y="236" font-size="14" font-weight="800" fill="#9f1239">L3b · RIGOR — pstack</text>
+      <text x="510" y="255" font-size="12" fill="#5c1024">interrogate · blast-radius · architect/arena · verification</text>
+      <text x="510" y="270" font-size="11" fill="#5c1024">principles: prove-it-works, fix-root-causes, boundaries</text>
+
+      <rect x="20" y="286" width="920" height="64" rx="8" fill="#e5f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="40" y="310" font-size="14" font-weight="800" fill="#0f766e">L2 · TOOLS — MCP servers + CLI/CI fallbacks</text>
+      <text x="40" y="329" font-size="12" fill="#0b4f49">Atlassian Rovo MCP (Jira) · GitHub MCP · Figma MCP · Storybook MCP · SonarQube MCP · Veracode CLI · Databricks CLI · Docker/Helm/AWS CLI</text>
+      <text x="40" y="344" font-size="11" fill="#0b4f49">least-privilege tokens · read/write split · egress proxy · audit log</text>
+
+      <rect x="20" y="360" width="920" height="64" rx="8" fill="#e7f5ee" stroke="#047857" stroke-width="1.5"/>
+      <text x="40" y="384" font-size="14" font-weight="800" fill="#047857">L1 · VERIFICATION SUBSTRATE (deterministic)</text>
+      <text x="40" y="403" font-size="12" fill="#064e3b">types · unit · contract · Testcontainers · Playwright+a11y+visual · DQ tests · ESLint/Checkstyle/Ruff · SonarQube gate · Veracode policy · SBOM</text>
+      <text x="40" y="418" font-size="11" fill="#064e3b">runs identically on laptop, in Copilot cloud agent, and in Harness/Jenkins</text>
+
+      <rect x="20" y="434" width="920" height="30" rx="6" fill="#16233a"/>
+      <text x="480" y="454" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">L0 · PLATFORM: VS Code + GitHub Copilot (Copilot harness · custom agents · skills · instructions · hooks · cloud agent · Claude / GPT / MAI)</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 2.1</b> — Each framework owns one layer. Lower layers are deterministic and shared; upper layers are judgment and orchestration.</figcaption>
+  </figure>
+
+  <div class="callout gate"><span class="ttl">Design rule for combining them</span>
+  <ol>
+    <li><b>One source of truth per artifact.</b> Spec Kit owns <code>spec.md/plan.md/tasks.md</code>; HVE-style records own evidence; Squad owns team memory; ADRs own decisions. No artifact is written by two frameworks.</li>
+    <li><b>Skills, not plugins, in production.</b> Vendor the specific skills you adopt into <code>.github/skills/</code>, pin their source commit in a <code>SKILLS.lock.md</code>, and review them like code. Plugins are fine for exploration.</li>
+    <li><b>Map vocabulary once.</b> Matt's "spec" = Spec Kit's "spec"; Matt's "tickets" = Jira Stories; HVE's <code>Pxx-Txx</code> = Spec Kit tasks = Jira Sub-tasks. Write this mapping into <code>copilot-instructions.md</code>.</li>
+  </ol></div>
+</section>
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter" id="ch3">
+  <div class="chapter-head"><span class="chapter-num">03</span><div><div class="kicker">The lifecycle</div><h2>The End-to-End 8-Stage Enterprise ADLC &amp; Three Human Gates</h2></div></div>
+  <p class="lead">The shape to remember: <b>humans are dense at the start and at the end, and absent in the middle.</b> Stages 1–3 are conversations that converge on signed contracts. Stages 4–7 are an autonomous, iteration-capped machine that can only exit by producing green evidence. Stage 8 feeds learning back into the team's memory.</p>
+  <h3 id="ch3-swim">3.1 Swimlane — who acts, what gets produced, where the gates sit</h3>
+  <figure>
+<svg viewBox="0 0 1100 500" role="img" aria-label="Eight-stage ADLC swimlane with three human gates">
+<defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b3fa8"/></marker></defs>
+<g font-family="Segoe UI,Arial">
+<rect x="10" y="80" width="1080" height="70" rx="6" fill="#fdf6e1" opacity=".55"/>
+<text x="20" y="119.0" font-size="13" font-weight="800" fill="#a16207">Humans</text>
+<rect x="10" y="158" width="1080" height="92" rx="6" fill="#f0ecfa" opacity=".55"/>
+<text x="20" y="208.0" font-size="13" font-weight="800" fill="#5b3fa8">Agents</text>
+<rect x="10" y="258" width="1080" height="82" rx="6" fill="#e8f0fb" opacity=".55"/>
+<text x="20" y="303.0" font-size="13" font-weight="800" fill="#1d5fa8">Artifacts</text>
+<rect x="10" y="348" width="1080" height="82" rx="6" fill="#e7f5ee" opacity=".55"/>
+<text x="20" y="385.5" font-size="13" font-weight="800" fill="#047857">Tools &amp;</text>
+<text x="20" y="400.5" font-size="13" font-weight="800" fill="#047857">Verification</text>
+<rect x="120" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="170.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 1</text>
+<text x="170.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Requirements</text>
+<text x="170.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">&amp; Spec</text>
+<rect x="123" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="170.0" y="112.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Business user</text>
+<text x="170.0" y="126.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Product owner</text>
+<rect x="123" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="170.0" y="194.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@spec-analyst</text>
+<text x="170.0" y="208.0" font-size="10.4" fill="#1e293b" text-anchor="middle">grill-with-docs</text>
+<text x="170.0" y="222.0" font-size="10.4" fill="#1e293b" text-anchor="middle">to-spec · to-tickets</text>
+<rect x="123" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="170.0" y="289.0" font-size="10.4" fill="#1e293b" text-anchor="middle">PRD / spec.md</text>
+<text x="170.0" y="303.0" font-size="10.4" fill="#1e293b" text-anchor="middle">GLOSSARY.md</text>
+<text x="170.0" y="317.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Jira Epic+Stories</text>
+<rect x="123" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="170.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Atlassian MCP</text>
+<text x="170.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Confluence read</text>
+<rect x="228" y="22" width="28" height="410" rx="5" fill="#fbe9b7" stroke="#d4a017" stroke-width="1.5"/>
+<text x="247.0" y="230" font-size="13" font-weight="800" fill="#7a4d05" text-anchor="middle" transform="rotate(-90 247.0 230)">GATE 1</text>
+<text x="242.0" y="452" font-size="10" font-weight="700" fill="#a16207" text-anchor="middle">G1</text>
+<rect x="264" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="314.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 2</text>
+<text x="314.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Architecture</text>
+<text x="314.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">&amp; Design</text>
+<rect x="267" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="314.0" y="119.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Architect (consult)</text>
+<rect x="267" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="314.0" y="194.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@enterprise-architect</text>
+<text x="314.0" y="208.0" font-size="10.4" fill="#1e293b" text-anchor="middle">arena · interrogate</text>
+<text x="314.0" y="222.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@appsec (threat model)</text>
+<rect x="267" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="314.0" y="289.0" font-size="10.4" fill="#1e293b" text-anchor="middle">ADRs · C4</text>
+<text x="314.0" y="303.0" font-size="10.4" fill="#1e293b" text-anchor="middle">OpenAPI/AsyncAPI</text>
+<text x="314.0" y="317.0" font-size="10.4" fill="#1e293b" text-anchor="middle">data model · NFRs</text>
+<rect x="267" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="314.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Spectral lint</text>
+<text x="314.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">ADR checks</text>
+<rect x="372" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="422.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 3</text>
+<text x="422.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">UX → Design</text>
+<text x="422.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">System</text>
+<rect x="375" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="422.0" y="119.0" font-size="10.4" fill="#1e293b" text-anchor="middle">UX designer (consult)</text>
+<rect x="375" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="422.0" y="194.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@ux-mui-engineer</text>
+<text x="422.0" y="208.0" font-size="10.4" fill="#1e293b" text-anchor="middle">vision intake</text>
+<text x="422.0" y="222.0" font-size="10.4" fill="#1e293b" text-anchor="middle">token mapping</text>
+<rect x="375" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="422.0" y="289.0" font-size="10.4" fill="#1e293b" text-anchor="middle">component map</text>
+<text x="422.0" y="303.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Storybook stories</text>
+<text x="422.0" y="317.0" font-size="10.4" fill="#1e293b" text-anchor="middle">UI contract</text>
+<rect x="375" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="422.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Figma MCP</text>
+<text x="422.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Storybook MCP</text>
+<rect x="480" y="22" width="28" height="410" rx="5" fill="#fbe9b7" stroke="#d4a017" stroke-width="1.5"/>
+<text x="499.0" y="230" font-size="13" font-weight="800" fill="#7a4d05" text-anchor="middle" transform="rotate(-90 499.0 230)">GATE 2</text>
+<text x="494.0" y="452" font-size="10" font-weight="700" fill="#a16207" text-anchor="middle">G2</text>
+<rect x="516" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="566.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 4</text>
+<text x="566.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Multi-Agent</text>
+<text x="566.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Implementation</text>
+<rect x="519" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="566.0" y="119.0" font-size="10.4" fill="#1e293b" text-anchor="middle">(none — bounded)</text>
+<rect x="519" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="566.0" y="194.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@squad-orchestrator</text>
+<text x="566.0" y="208.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@backend-java/-python</text>
+<text x="566.0" y="222.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@data · @ux · Ralph</text>
+<rect x="519" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="566.0" y="289.0" font-size="10.4" fill="#1e293b" text-anchor="middle">code · migrations</text>
+<text x="566.0" y="303.0" font-size="10.4" fill="#1e293b" text-anchor="middle">DABs · MQ handlers</text>
+<text x="566.0" y="317.0" font-size="10.4" fill="#1e293b" text-anchor="middle">progress.txt</text>
+<rect x="519" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="566.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">GitHub MCP</text>
+<text x="566.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Testcontainers</text>
+<rect x="624" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="674.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 5</text>
+<text x="674.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Testing &amp;</text>
+<text x="674.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Verification</text>
+<rect x="627" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="674.0" y="119.0" font-size="10.4" fill="#1e293b" text-anchor="middle">(none)</text>
+<rect x="627" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="674.0" y="201.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@qa-verification</text>
+<text x="674.0" y="215.0" font-size="10.4" fill="#1e293b" text-anchor="middle">tdd · blast-radius</text>
+<rect x="627" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="674.0" y="289.0" font-size="10.4" fill="#1e293b" text-anchor="middle">test reports</text>
+<text x="674.0" y="303.0" font-size="10.4" fill="#1e293b" text-anchor="middle">coverage · a11y</text>
+<text x="674.0" y="317.0" font-size="10.4" fill="#1e293b" text-anchor="middle">DQ results</text>
+<rect x="627" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="674.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">JUnit · pytest</text>
+<text x="674.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Vitest · Playwright</text>
+<rect x="732" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="782.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 6</text>
+<text x="782.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Security &amp;</text>
+<text x="782.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Compliance</text>
+<rect x="735" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="782.0" y="119.0" font-size="10.4" fill="#1e293b" text-anchor="middle">(none)</text>
+<rect x="735" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="782.0" y="201.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@appsec-compliance</text>
+<text x="782.0" y="215.0" font-size="10.4" fill="#1e293b" text-anchor="middle">interrogate</text>
+<rect x="735" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="782.0" y="289.0" font-size="10.4" fill="#1e293b" text-anchor="middle">SAST/SCA report</text>
+<text x="782.0" y="303.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Sonar gate · SBOM</text>
+<text x="782.0" y="317.0" font-size="10.4" fill="#1e293b" text-anchor="middle">evidence pack</text>
+<rect x="735" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="782.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Veracode CLI</text>
+<text x="782.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">SonarQube MCP/CI</text>
+<rect x="840" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="890.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 7</text>
+<text x="890.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Package &amp;</text>
+<text x="890.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Deploy (non-prod)</text>
+<rect x="843" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="890.0" y="119.0" font-size="10.4" fill="#1e293b" text-anchor="middle">(none)</text>
+<rect x="843" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="890.0" y="208.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@devops-release</text>
+<rect x="843" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="890.0" y="289.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Dockerfiles · Helm</text>
+<text x="890.0" y="303.0" font-size="10.4" fill="#1e293b" text-anchor="middle">ECS taskdef</text>
+<text x="890.0" y="317.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Harness/Jenkins</text>
+<rect x="843" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="890.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Docker · Trivy</text>
+<text x="890.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">preview env</text>
+<rect x="948" y="22" width="28" height="410" rx="5" fill="#fbe9b7" stroke="#d4a017" stroke-width="1.5"/>
+<text x="967.0" y="230" font-size="13" font-weight="800" fill="#7a4d05" text-anchor="middle" transform="rotate(-90 967.0 230)">GATE 3</text>
+<text x="962.0" y="452" font-size="10" font-weight="700" fill="#a16207" text-anchor="middle">G3</text>
+<rect x="984" y="22" width="100" height="50" rx="6" fill="#16233a"/>
+<text x="1034.0" y="40" font-size="11" font-weight="800" fill="#f5c26b" text-anchor="middle">STAGE 8</text>
+<text x="1034.0" y="54" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Observe &amp;</text>
+<text x="1034.0" y="67" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Learn</text>
+<rect x="987" y="85" width="94" height="60" rx="5" fill="#fff" stroke="#a16207" stroke-opacity=".35"/>
+<text x="1034.0" y="119.0" font-size="10.4" fill="#1e293b" text-anchor="middle">SRE / Product</text>
+<rect x="987" y="163" width="94" height="82" rx="5" fill="#fff" stroke="#5b3fa8" stroke-opacity=".35"/>
+<text x="1034.0" y="201.0" font-size="10.4" fill="#1e293b" text-anchor="middle">Scribe · retro</text>
+<text x="1034.0" y="215.0" font-size="10.4" fill="#1e293b" text-anchor="middle">@squad-orchestrator</text>
+<rect x="987" y="263" width="94" height="72" rx="5" fill="#fff" stroke="#1d5fa8" stroke-opacity=".35"/>
+<text x="1034.0" y="296.0" font-size="10.4" fill="#1e293b" text-anchor="middle">runbook · decisions</text>
+<text x="1034.0" y="310.0" font-size="10.4" fill="#1e293b" text-anchor="middle">history.md · ADR updates</text>
+<rect x="987" y="353" width="94" height="72" rx="5" fill="#fff" stroke="#047857" stroke-opacity=".35"/>
+<text x="1034.0" y="386.0" font-size="10.4" fill="#1e293b" text-anchor="middle">CloudWatch</text>
+<text x="1034.0" y="400.0" font-size="10.4" fill="#1e293b" text-anchor="middle">OTel · Jira close</text>
+<path d="M802,466 Q674.0,498 546,466" fill="none" stroke="#5b3fa8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sa)"/>
+<text x="674.0" y="462" font-size="11" font-weight="700" fill="#5b3fa8" text-anchor="middle">autonomous loop: fail anywhere in 5–6 → back to 4 (iteration-capped)</text>
+</g></svg>  <figcaption><b>Figure 3.1</b> — Eight stages, four lanes, three amber gates. Gate 2 covers both architecture (Stage 2) and UX-to-design-system mapping (Stage 3). Stage 7 deploys to a <i>non-production preview</i> so Gate 3 reviewers judge a running system, not just a diff.</figcaption>
+  </figure>
+
+  <div class="grid g3">
+    <div class="card top-amber"><h4>GATE 1 · Spec &amp; Jira Sign-Off</h4><b>Who:</b> Business User + Product Owner + Tech Lead.<br><b>Signs:</b> spec.md, acceptance criteria, Epic/Story breakdown, glossary, out-of-scope list, data classification (PII/MNPI?).<br><b>Mechanism:</b> Jira transition <code>Ready for Architecture</code> restricted to PO group; spec PR approved by CODEOWNERS.</div>
+    <div class="card top-amber"><h4>GATE 2 · Architecture &amp; Design Review</h4><b>Who:</b> AI/Enterprise Architect + Security/Data Lead (+ UX lead for Stage 3).<br><b>Signs:</b> ADRs, C4 diagrams, OpenAPI/AsyncAPI contracts, data model &amp; lineage, MQ topology, threat model, NFRs, UI component map.<br><b>Mechanism:</b> <code>docs/adlc/</code> PR with required reviewers; Jira <code>Ready for Build</code>.</div>
+    <div class="card top-amber"><h4>GATE 3 · PR Merge &amp; Release Approval</h4><b>Who:</b> Senior Engineer + Security/Compliance.<br><b>Signs:</b> code PR, evidence pack (tests, coverage, Sonar gate, Veracode policy, SBOM, blast-radius note), preview-env check, change ticket.<br><b>Mechanism:</b> branch protection + required checks; Harness/Jenkins manual approval stage for prod.</div>
+  </div>
+
+  <div class="callout risk"><span class="ttl">Why exactly these three?</span><p>They sit at the three <b>one-way doors</b>: (1) building the wrong thing, (2) building it the wrong way — contracts and data models are expensive to change once code depends on them — and (3) shipping it. Everything between the doors is a two-way door the agents can retry cheaply. Adding gates in the middle mostly buys latency, not safety; the deterministic checks already guard that zone.</p></div>
+
+  <h3 id="ch3-stages">3.2 Stage-by-stage walkthrough</h3>
+
+  <div class="stage"><div class="stage-h"><div class="stage-n">1</div><h3>Requirements Intake &amp; Business Spec Iteration</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Raw requirement (email, Confluence page, meeting notes, Jira idea)</div><div><b>Agents / skills</b><span class="tag agent">@spec-analyst</span> grill-with-docs · to-spec · to-tickets · speckit-specify/clarify</div><div><b>Output</b>spec.md · GLOSSARY.md · Jira Epic + Stories (with AC) · open-questions log</div></div>
+    <ol>
+      <li><b>Grill.</b> The analyst interviews the business user with multiple-choice questions until "every branch of the design tree is resolved" (Matt Pocock's grilling) — actors, edge cases, regulatory constraints, data sensitivity, volumes, SLAs.</li>
+      <li><b>Build shared language.</b> Domain terms (e.g. <i>NAV strike</i>, <i>allocation</i>, <i>wash sale</i>, <i>restricted list</i>) go into <code>GLOSSARY.md</code>; every later agent reads it.</li>
+      <li><b>Write the spec</b> with Given/When/Then acceptance criteria, explicit non-goals, NFR stubs and a data-classification field.</li>
+      <li><b>Slice into tracer bullets</b> (<code>/to-tickets</code>): thin vertical stories that each cross UI→API→DB, with blocking edges. Created in Jira Cloud via Atlassian MCP (or REST fallback), labelled <code>adlc</code>, linked to the spec PR.</li>
+      <li>Iterate with the business user until <b>Gate 1</b>.</li>
+    </ol>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><div class="stage-n">2</div><h3>Enterprise Architecture &amp; System Design Iteration</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Approved spec, enterprise standards, existing system context</div><div><b>Agents / skills</b><span class="tag agent">@enterprise-architect</span> architect · arena · interrogate · rpi-research/plan · <span class="tag agent">@appsec</span> threat model</div><div><b>Output</b>ADRs · C4 L1–L3 · OpenAPI 3.1 · AsyncAPI 3 · ERD/Delta schemas · NFRs · threat model</div></div>
+    <ul>
+      <li><b>Arena of options.</b> Generate 2–3 competing designs (e.g. sync REST vs event-driven via Kafka; Postgres-only vs Postgres + Databricks Delta for analytics) and compare on latency, consistency, cost, operability, compliance. Record the choice as an ADR (<i>context → decision → consequences</i>).</li>
+      <li><b>Contracts first.</b> OpenAPI for REST (and GraphQL SDL / gRPC proto where justified), AsyncAPI for MQ topics, JSON Schema/Avro for payloads with a schema registry. Contracts are linted (Spectral) and become the test oracle for Stage 5.</li>
+      <li><b>Polyglot data.</b> PostgreSQL for transactional state (Flyway/Liquibase or Alembic migrations), Databricks (Unity Catalog, Delta tables, DABs) for analytics/ML, Redis cache, OpenSearch where search is needed — with lineage and retention noted.</li>
+      <li><b>MQ topology.</b> Topics/queues, partition keys, ordering, idempotency keys, DLQs, retry/backoff, outbox pattern for DB+event atomicity.</li>
+      <li><b>Threat model &amp; NFRs.</b> STRIDE per trust boundary, authN/Z (OIDC, entitlements), encryption, PII/MNPI handling, RTO/RPO, throughput, observability SLOs.</li>
+      <li><code>interrogate</code> runs a multi-model adversarial review of the design before humans see it. Then <b>Gate 2</b>.</li>
+    </ul>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><div class="stage-n">3</div><h3>UX &amp; Company Design-System Translation</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Figma frame link · wireframe · screenshot · whiteboard photo</div><div><b>Agents / skills</b><span class="tag agent">@ux-mui-engineer</span> + Figma MCP (<code>get_design_context</code>, Code Connect) + Storybook MCP (<code>docs-list</code>, <code>docs-show</code>)</div><div><b>Output</b>component map · new/updated stories · page skeleton · UI contract (props + states)</div></div>
+    <ol>
+      <li><b>Perceive.</b> From Figma: structured layout, variables/tokens, components. From screenshots/wireframes: multimodal vision → a layout tree (regions, components, states).</li>
+      <li><b>Map, don't invent.</b> Every visual element maps to an existing component in your private <code>@firm/design-system</code> (MUI-based) found via the Storybook MCP / docs index. Only if nothing fits, propose a new component (flagged for the UX lead at Gate 2).</li>
+      <li><b>Tokens only.</b> Colors, spacing, typography come from the theme (<code>theme.palette</code>, <code>theme.spacing</code>). <b>Forbidden:</b> hex literals, raw <code>@mui/material</code> imports where a firm wrapper exists, inline <code>style=</code>, <code>!important</code>, ad-hoc <code>sx</code> overrides of tokens. Enforced by an ESLint rule set (<code>no-restricted-imports</code>, custom token rule) — not by prose.</li>
+      <li>Produce Storybook stories for every state (loading, empty, error, permission-denied) — these become the visual-regression and a11y baselines in Stage 5.</li>
+    </ol>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><div class="stage-n">4</div><h3>Autonomous Multi-Agent Implementation</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Gate-2-approved contracts, ADRs, Jira stories, tasks.md</div><div><b>Agents / skills</b><span class="tag agent">@squad-orchestrator</span> → backend-java · backend-python · data-platform · ux-mui · tdd · implement-spec · rpi-implement</div><div><b>Output</b>Feature branch with small commits, each green; progress.txt; changes record</div></div>
+    <ul>
+      <li><b>Contract-first parallelism.</b> Because APIs and events are fixed at Gate 2, the UI, Java service, Python service and data pipelines can be built <i>in parallel</i> against generated stubs/mocks (OpenAPI generator, Pact, AsyncAPI codegen).</li>
+      <li><b>Stack conventions</b> (via <code>*.instructions.md</code>): React 18+/TS strict + firm MUI + React Query; Spring Boot 3 / Java 21 (records, Problem Details RFC 9457, Spring Kafka/JMS, Flyway); FastAPI + Pydantic v2 + SQLAlchemy 2 + Alembic; Databricks Asset Bundles with SQL/PySpark and expectations; outbox + idempotent consumers for MQ.</li>
+      <li><b>Loop discipline (Ralph-style).</b> One story per iteration, fresh context, test first (red → green → refactor), commit only when the local verification script is green, append to <code>progress.txt</code>, stop at an iteration cap or when all stories pass. Any deviation from the approved plan pauses and escalates (HVE rule).</li>
+      <li><b>Where it runs.</b> Locally in VS Code (Copilot harness) for the POC; optionally assign Jira-linked GitHub issues to the <b>Copilot cloud agent</b>, which works in an ephemeral GitHub Actions environment and opens a draft PR.</li>
+    </ul>
+  </div></div>
+  <div class="stage"><div class="stage-h"><div class="stage-n">5</div><h3>Automated Testing &amp; Verification Pyramid</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Feature branch, contracts, stories, Storybook baselines</div><div><b>Agents / skills</b><span class="tag agent">@qa-verification-engineer</span> tdd · blast-radius · create-verification-skill</div><div><b>Output</b>JUnit/pytest/Vitest/Playwright reports · coverage · a11y · visual diffs · DQ results</div></div>
+    <figure id="ch3-pyramid">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Verification pyramid">
+      <g font-family="Segoe UI,Arial">
+        <polygon points="450,10 520,70 380,70" fill="#047857"/>
+        <text x="450" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">E2E</text>
+        <polygon points="380,74 520,74 580,126 320,126" fill="#0b8a63"/>
+        <text x="450" y="105" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">UI: Playwright · axe a11y · visual</text>
+        <polygon points="320,130 580,130 640,182 260,182" fill="#22a079"/>
+        <text x="450" y="161" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Integration: Testcontainers (Postgres · Kafka/Rabbit/ActiveMQ · LocalStack SQS)</text>
+        <polygon points="260,186 640,186 700,238 200,238" fill="#5bbf98"/>
+        <text x="450" y="217" text-anchor="middle" font-size="12" font-weight="700" fill="#06392b">Contract: OpenAPI/Pact · AsyncAPI schema · Databricks DQ expectations</text>
+        <polygon points="200,242 700,242 760,300 140,300" fill="#a7e0c6"/>
+        <text x="450" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#06392b">Unit (TDD red→green→refactor): JUnit 5 · pytest · Vitest/RTL</text>
+        <text x="450" y="287" text-anchor="middle" font-size="11" fill="#06392b">+ static types: TS strict · Java compiler · mypy</text>
+        <text x="20" y="30" font-size="12" font-weight="700" fill="#475569">slower · fewer · costlier</text>
+        <text x="20" y="300" font-size="12" font-weight="700" fill="#475569">faster · many · cheap</text>
+        <line x1="60" y1="40" x2="60" y2="285" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="780" y="120" font-size="11" fill="#047857" font-weight="700">Agent runs bottom-up</text>
+        <text x="780" y="136" font-size="11" fill="#047857">every commit: unit+types</text>
+        <text x="780" y="152" font-size="11" fill="#047857">every story: + contract</text>
+        <text x="780" y="168" font-size="11" fill="#047857">pre-PR: + integration,</text>
+        <text x="780" y="184" font-size="11" fill="#047857">UI, E2E on preview env</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 3.2</b> — The verification pyramid. Agents may write tests, but humans approved the <i>acceptance criteria</i> the tests encode (Gate 1) and the <i>contracts</i> they check (Gate 2) — that is what prevents an agent from "grading its own homework".</figcaption>
+    </figure>
+    <ul>
+      <li><b>Test-integrity guard:</b> a CI check fails the PR if tests were deleted, skipped (<code>@Disabled</code>, <code>pytest.mark.skip</code>, <code>.only</code>) or assertions weakened without a linked approval — a classic agent shortcut.</li>
+      <li><b>UI fidelity:</b> Playwright screenshots compared to Storybook baselines; optional Figma-frame comparison; axe-core WCAG 2.2 AA must pass.</li>
+      <li><b>Data:</b> Databricks DAB deployed to a dev workspace; expectations (nulls, ranges, referential integrity, reconciliation counts) must pass on synthetic or masked data — never production client data.</li>
+      <li><code>blast-radius</code> lists what else the change could break and proves the key safety fact by running code.</li>
+    </ul>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><div class="stage-n">6</div><h3>Security, Quality &amp; Compliance Gates</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Green feature branch</div><div><b>Agents / skills</b><span class="tag agent">@appsec-compliance-reviewer</span> interrogate · code-review · SonarQube MCP · Veracode CLI</div><div><b>Output</b>Evidence pack: Sonar gate, Veracode policy result, lint, secrets, SBOM, licence report</div></div>
+    <div class="tbl-wrap"><table>
+      <tr><th>Check</th><th>Inner loop (agent, local)</th><th>Outer loop (CI, authoritative)</th><th>Fails PR when…</th></tr>
+      <tr><td>Lint / format</td><td>ESLint+Prettier, Checkstyle+SpotBugs, Ruff+mypy</td><td>Same configs in Harness/Jenkins</td><td>any error</td></tr>
+      <tr><td>SonarQube</td><td>SonarQube MCP / SonarQube for IDE</td><td><code>sonar-scanner</code> / Maven/Gradle plugin + quality-gate wait</td><td>Gate ≠ Passed (new code: coverage, duplication, issues, hotspots reviewed)</td></tr>
+      <tr><td>Veracode SAST</td><td><code>veracode package</code> + <code>veracode static scan</code> (pipeline scan)</td><td>Policy scan / upload-and-scan in pipeline</td><td>policy fails (CLI exit 3 = scan done, policy failed)</td></tr>
+      <tr><td>Veracode SCA</td><td>SCA agent scan</td><td>Same, in pipeline</td><td>Critical/high CVE or banned licence</td></tr>
+      <tr><td>Secrets</td><td>gitleaks pre-commit</td><td>GitHub secret scanning + push protection</td><td>any finding</td></tr>
+      <tr><td>Containers / IaC</td><td>Trivy/Checkov local</td><td>Same + ECR scan</td><td>critical vuln / misconfig</td></tr>
+      <tr><td>SBOM &amp; provenance</td><td>—</td><td>Syft (CycloneDX/SPDX) + signed attestation (cosign)</td><td>missing</td></tr>
+    </table></div>
+    <p>The reviewer agent <b>fixes</b> findings in the Stage-4 loop and re-runs, but may never suppress a finding; suppressions require a human-approved exception ticket. The <b>financial-services audit trail</b> is assembled automatically: Jira key ↔ spec ↔ ADRs ↔ commits ↔ PR ↔ scan IDs ↔ model &amp; skill versions ↔ approvers.</p>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><div class="stage-n">7</div><h3>Packaging, Containerization &amp; AWS Deployment</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Evidence-complete branch</div><div><b>Agents / skills</b><span class="tag agent">@devops-release-engineer</span> + Harness/Jenkins skill + Docker/Helm/AWS CLIs</div><div><b>Output</b>Images in ECR · Helm chart or ECS task def · pipeline YAML/Jenkinsfile · preview env URL</div></div>
+    <ul>
+      <li><b>Multi-stage Dockerfiles</b>: build stage (JDK/Node/Python) → minimal runtime (distroless/Chainguard or firm golden image), non-root user, read-only FS, pinned digests, healthchecks.</li>
+      <li><b>Runtime target</b>: <b>ECS on Fargate</b> (simplest), <b>EKS</b> (if the firm standardizes on Kubernetes; Helm + Kustomize overlays), or <b>EC2</b> (only for special workloads). Supporting AWS: ECR, ALB/API Gateway, RDS/Aurora PostgreSQL, Amazon MSK or Amazon MQ / SQS, ElastiCache, Secrets Manager, KMS, CloudWatch, IAM roles for tasks/IRSA. Infra as code: Terraform or CDK.</li>
+      <li><b>Pipelines</b>: agent generates a Harness pipeline YAML or Jenkinsfile with stages build → test → Sonar → Veracode → image scan → SBOM/sign → deploy-preview → (manual approval = Gate 3) → prod with canary/blue-green and automatic rollback on SLO breach. Agent may <i>author</i> pipelines; only the CI system <i>executes</i> deployments, using its own credentials.</li>
+    </ul>
+  </div></div>
+
+  <div class="stage"><div class="stage-h"><div class="stage-n">8</div><h3>Post-Merge Observability, Knowledge Capture &amp; Continuous Improvement</h3></div><div class="stage-b">
+    <div class="io"><div><b>Input</b>Merged + released change, telemetry</div><div><b>Agents / skills</b>Scribe · retro · reflect · <span class="tag agent">@squad-orchestrator</span></div><div><b>Output</b>Updated history.md / decisions.md / ADRs, runbook, Jira closed with evidence, improvement backlog</div></div>
+    <ul>
+      <li>OpenTelemetry traces/metrics/logs → CloudWatch (or your APM); SLO dashboards linked from the Jira Epic.</li>
+      <li>Squad's Scribe records decisions; agents append project learnings to <code>history.md</code>; <code>/retro</code> proposes environment fixes (missing lint rule, flaky test, unclear instruction) — "encode lessons in structure", not in more prose.</li>
+      <li>Track ADLC metrics: lead time requirement→prod, % stories finished without human code edits, gate rejection reasons, escaped defects, agent cost per story.</li>
+    </ul>
+  </div></div>
+</section>
+<!-- ===================== CHAPTER 4 ===================== -->
+<section class="chapter" id="ch4">
+  <div class="chapter-head"><span class="chapter-num">04</span><div><div class="kicker">Enterprise concerns</div><h2>Enterprise Component Matrix — When Each Concern Activates</h2></div></div>
+  <p class="lead">You asked: <i>"At what stage would all those considerations work?"</i> The answer is a principle and a table. <b>Principle:</b> every enterprise concern is <i>decided</i> early (Stages 1–2, signed at Gate 2), <i>built</i> in the middle (4), <i>proven</i> late (5–6) and <i>operated</i> at the end (7–8). Problems arise when a concern is first <i>discovered</i> late.</p>
+  <h3 id="ch4-matrix">4.1 Stage-by-stage activation matrix</h3>
+  <div class="legend"><span><i class="dot d3"></i> primary — this stage owns it</span><span><i class="dot d2"></i> significant</span><span><i class="dot d1"></i> light touch / check</span><span><i class="dot d0"></i> not active</span></div>
+<div class="tbl-wrap"><table><tr><th style="width:21%">Concern ↓ · Stage →</th>
+<th class="c">1 Spec</th>
+<th class="c">2 Arch</th>
+<th class="c">3 UX</th>
+<th class="c">4 Build</th>
+<th class="c">5 Test</th>
+<th class="c">6 Sec</th>
+<th class="c">7 Deploy</th>
+<th class="c">8 Observe</th>
+</tr>
+<tr><td><b>UI (React + TS + firm MUI)</b></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">personas, screens</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">BFF/API needs</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">Figma→components</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">build pages</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">Playwright, a11y</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">ESLint, Sonar</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">static bundle/CDN</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">RUM, UX metrics</span></td>
+</tr>
+<tr><td><b>Backend (Spring Boot · FastAPI)</b></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">capabilities</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">service boundaries</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">—</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">TDD services</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">unit+integration</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">SAST, SpotBugs, Ruff</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">images, taskdefs</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">traces, errors</span></td>
+</tr>
+<tr><td><b>APIs (REST/OpenAPI · GraphQL/gRPC)</b></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">AC per endpoint</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">contract-first</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">UI contract</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">codegen/stubs</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">contract tests</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">authZ, input val.</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">gateway config</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">usage, deprecation</span></td>
+</tr>
+<tr><td><b>Polyglot Data (Postgres · Databricks · cache/search)</b></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">data class., PII/MNPI</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">models, lineage</span></td>
+<td class="c"><span class="dot d0"></span><br><span style="font-size:.74rem;color:#475569">—</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">migrations, DABs</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">Testcontainers, DQ</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">secrets, masking</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">RDS, DAB deploy</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">DQ drift, cost</span></td>
+</tr>
+<tr><td><b>MQ (Kafka/MSK · RabbitMQ · SQS · ActiveMQ)</b></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">events named</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">AsyncAPI, DLQ</span></td>
+<td class="c"><span class="dot d0"></span><br><span style="font-size:.74rem;color:#475569">—</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">outbox, consumers</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">container brokers</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">topic ACLs</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">MSK/MQ config</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">lag, DLQ alerts</span></td>
+</tr>
+<tr><td><b>Architecture review</b></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">constraints</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">ADRs, arena</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">component fit</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">plan drift check</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">blast-radius</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">threat re-check</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">topology check</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">ADR updates</span></td>
+</tr>
+<tr><td><b>Security (Veracode · SonarQube · lint)</b></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">data class.</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">threat model</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">—</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">IDE Sonar, lint</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">sec. tests</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">full gates</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">image/IaC scan</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">vuln mgmt</span></td>
+</tr>
+<tr><td><b>Deployment (Docker · K8s/ECS/EC2 · Harness/Jenkins)</b></td>
+<td class="c"><span class="dot d0"></span><br><span style="font-size:.74rem;color:#475569">—</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">runtime ADR</span></td>
+<td class="c"><span class="dot d0"></span><br><span style="font-size:.74rem;color:#475569">—</span></td>
+<td class="c"><span class="dot d1"></span><br><span style="font-size:.74rem;color:#475569">Dockerfile drafts</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">preview env</span></td>
+<td class="c"><span class="dot d2"></span><br><span style="font-size:.74rem;color:#475569">signed SBOM</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">pipelines, deploy</span></td>
+<td class="c"><span class="dot d3"></span><br><span style="font-size:.74rem;color:#475569">canary, rollback</span></td>
+</tr>
+</table></div>  <div class="callout prof"><span class="ttl">Read the matrix diagonally</span><p>Notice the dark band moves from upper-left (architecture, APIs, data decided in Stage 2) to lower-right (deployment owned in Stages 7–8). Security is the only row that is dark in almost every column — "shift-left" is not a slogan; it is literally the shape of that row.</p></div>
+
+  <h3 id="ch4-topo">4.2 Enterprise system topology — the thing the agents are building</h3>
+  <figure>
+  <svg viewBox="0 0 1000 572" role="img" aria-label="Enterprise system topology on AWS">
+    <defs><marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+    <g font-family="Segoe UI,Arial" font-size="11">
+      <!-- AWS boundary -->
+      <rect x="150" y="20" width="620" height="500" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4"/>
+      <text x="165" y="40" font-size="12" font-weight="800" fill="#475569">AWS account / VPC (per environment: dev · preview · prod)</text>
+      <!-- users -->
+      <rect x="20" y="70" width="110" height="50" rx="8" fill="#16233a"/><text x="75" y="92" text-anchor="middle" fill="#fff" font-weight="700">Users</text><text x="75" y="108" text-anchor="middle" fill="#c9d6ea">PMs · Ops · Clients</text>
+      <rect x="20" y="140" width="110" height="50" rx="8" fill="#5b3fa8"/><text x="75" y="162" text-anchor="middle" fill="#fff" font-weight="700">Firm IdP</text><text x="75" y="178" text-anchor="middle" fill="#e5defa">OIDC / SSO</text>
+      <!-- edge -->
+      <rect x="170" y="60" width="170" height="70" rx="8" fill="#e8f0fb" stroke="#1d5fa8"/><text x="255" y="82" text-anchor="middle" font-weight="800" fill="#1d5fa8">UI · React + TS</text><text x="255" y="98" text-anchor="middle">firm MUI design system</text><text x="255" y="114" text-anchor="middle">S3 + CloudFront (WAF)</text>
+      <rect x="370" y="60" width="170" height="70" rx="8" fill="#e8f0fb" stroke="#1d5fa8"/><text x="455" y="82" text-anchor="middle" font-weight="800" fill="#1d5fa8">API layer</text><text x="455" y="98" text-anchor="middle">ALB / API Gateway</text><text x="455" y="114" text-anchor="middle">OpenAPI · GraphQL · gRPC</text>
+      <!-- services -->
+      <rect x="170" y="170" width="250" height="90" rx="8" fill="#fff" stroke="#16233a" stroke-width="1.5"/><text x="295" y="192" text-anchor="middle" font-weight="800" fill="#16233a">Java 21 · Spring Boot 3</text><text x="295" y="208" text-anchor="middle">core domain services</text><text x="295" y="224" text-anchor="middle">(orders, positions, entitlements)</text><text x="295" y="246" text-anchor="middle" fill="#64748b">ECS Fargate or EKS pods</text>
+      <rect x="440" y="170" width="250" height="90" rx="8" fill="#fff" stroke="#16233a" stroke-width="1.5"/><text x="565" y="192" text-anchor="middle" font-weight="800" fill="#16233a">Python · FastAPI</text><text x="565" y="208" text-anchor="middle">analytics / ML / quant APIs</text><text x="565" y="224" text-anchor="middle">(risk calcs, model serving)</text><text x="565" y="246" text-anchor="middle" fill="#64748b">ECS Fargate or EKS pods</text>
+      <!-- MQ -->
+      <rect x="170" y="290" width="520" height="56" rx="8" fill="#fdecef" stroke="#9f1239"/><text x="430" y="312" text-anchor="middle" font-weight="800" fill="#9f1239">Messaging backbone — Amazon MSK (Kafka) · Amazon MQ (RabbitMQ/ActiveMQ) · SQS/SNS</text><text x="430" y="330" text-anchor="middle">AsyncAPI contracts · schema registry · outbox · idempotent consumers · DLQs</text>
+      <!-- data -->
+      <rect x="170" y="370" width="160" height="78" rx="8" fill="#e5f4f1" stroke="#0f766e"/><text x="250" y="392" text-anchor="middle" font-weight="800" fill="#0f766e">PostgreSQL</text><text x="250" y="408" text-anchor="middle">RDS / Aurora</text><text x="250" y="424" text-anchor="middle">OLTP · Flyway/Alembic</text>
+      <rect x="350" y="370" width="150" height="78" rx="8" fill="#e5f4f1" stroke="#0f766e"/><text x="425" y="392" text-anchor="middle" font-weight="800" fill="#0f766e">Cache / Search</text><text x="425" y="408" text-anchor="middle">ElastiCache Redis</text><text x="425" y="424" text-anchor="middle">OpenSearch</text>
+      <rect x="520" y="370" width="170" height="78" rx="8" fill="#e5f4f1" stroke="#0f766e"/><text x="605" y="392" text-anchor="middle" font-weight="800" fill="#0f766e">Object store</text><text x="605" y="408" text-anchor="middle">S3 (landing / Delta)</text><text x="605" y="424" text-anchor="middle">KMS-encrypted</text>
+      <!-- platform svc -->
+      <rect x="170" y="466" width="520" height="40" rx="8" fill="#e7f5ee" stroke="#047857"/><text x="430" y="490" text-anchor="middle" font-weight="700" fill="#047857">Secrets Manager · KMS · IAM task roles/IRSA · CloudWatch + OpenTelemetry · ECR · WAF · GuardDuty</text>
+      <!-- databricks -->
+      <rect x="800" y="290" width="180" height="158" rx="10" fill="#fff4e8" stroke="#c2410c" stroke-width="1.5"/><text x="890" y="314" text-anchor="middle" font-weight="800" fill="#c2410c">Databricks</text><text x="890" y="332" text-anchor="middle">Unity Catalog</text><text x="890" y="348" text-anchor="middle">Delta Lake / medallion</text><text x="890" y="364" text-anchor="middle">Jobs · DLT · SQL WH</text><text x="890" y="380" text-anchor="middle">Asset Bundles (DABs)</text><text x="890" y="396" text-anchor="middle">DQ expectations</text><text x="890" y="430" text-anchor="middle" fill="#64748b">(often separate account)</text>
+      <!-- CI/CD -->
+      <rect x="800" y="40" width="180" height="210" rx="10" fill="#16233a"/><text x="890" y="64" text-anchor="middle" font-weight="800" fill="#f5c26b">Delivery &amp; ADLC</text>
+      <text x="890" y="86" text-anchor="middle" fill="#fff">GitHub Cloud</text><text x="890" y="102" text-anchor="middle" fill="#c9d6ea">repo · PRs · Copilot</text>
+      <text x="890" y="126" text-anchor="middle" fill="#fff">Harness / Jenkins</text><text x="890" y="142" text-anchor="middle" fill="#c9d6ea">build · scan · deploy</text>
+      <text x="890" y="166" text-anchor="middle" fill="#fff">SonarQube · Veracode</text><text x="890" y="182" text-anchor="middle" fill="#c9d6ea">quality &amp; security gates</text>
+      <text x="890" y="206" text-anchor="middle" fill="#fff">Jira Cloud · Figma</text><text x="890" y="222" text-anchor="middle" fill="#c9d6ea">work items · designs</text>
+      <rect x="814" y="232" width="152" height="12" rx="3" fill="#fbe9b7"/><text x="890" y="242" text-anchor="middle" font-size="9" font-weight="800" fill="#7a4d05">GATE 3 approval → prod</text>
+      <!-- arrows -->
+      <g stroke="#475569" stroke-width="1.4" fill="none" marker-end="url(#ta)">
+        <path d="M130,95 L168,95"/><path d="M340,95 L368,95"/><path d="M130,165 L160,165 L160,130"/>
+        <path d="M430,130 L330,168"/><path d="M480,130 L560,168"/>
+        <path d="M295,260 L295,288"/><path d="M565,260 L565,288"/>
+        <path d="M250,346 L250,368"/><path d="M425,346 L425,368"/><path d="M605,346 L605,368"/>
+        <path d="M690,318 L798,340"/><path d="M690,410 L798,410"/>
+        <path d="M800,200 L775,200"/>
+      </g>
+      <text x="742" y="326" font-size="10" fill="#475569">CDC / events</text>
+      <text x="720" y="404" font-size="10" fill="#475569">Delta ingest</text>
+      <text x="20" y="560" font-size="11" fill="#475569">Arrows show primary request/data flow. Each box maps to an <tspan font-weight="700">instruction file</tspan> and an <tspan font-weight="700">owner agent</tspan> in Chapter 5; each arrow maps to a <tspan font-weight="700">contract</tspan> signed at Gate 2.</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 4.1</b> — Reference topology for the POC vertical slice. Everything inside the dashed boundary is generated as IaC + app code by agents; promotion to prod is executed only by Harness/Jenkins after Gate 3.</figcaption>
+  </figure>
+
+  <div class="callout fact"><span class="ttl">Other enterprise concerns the agents must not forget</span>
+  <div class="grid g3" style="margin-top:6px">
+    <div>• Entitlements &amp; data-level security (ABAC/row-level)<br>• Audit logging of business events<br>• Feature flags &amp; dark launches</div>
+    <div>• Idempotency &amp; exactly-once semantics<br>• Time zones, market calendars, cut-offs<br>• Decimal precision for money (no floats!)</div>
+    <div>• Data residency &amp; retention (books &amp; records)<br>• Resilience: retries, circuit breakers, bulkheads<br>• Cost tagging &amp; FinOps budgets</div>
+  </div></div>
+</section>
+<!-- ===================== CHAPTER 5 ===================== -->
+<section class="chapter" id="ch5">
+  <div class="chapter-head"><span class="chapter-num">05</span><div><div class="kicker">The team</div><h2>Agent Team Design &amp; Multi-Model Routing Strategy</h2></div></div>
+  <p class="lead">Design agents the way you design microservices: <b>one clear responsibility, a narrow interface, least privilege, and its own state.</b> A "full-stack super-agent" is the monolith anti-pattern — huge context, every tool, no accountability.</p>
+
+  <h3 id="ch5-orch">5.1 Orchestration — hub, spokes and shared memory</h3>
+  <figure>
+  <svg viewBox="0 0 1000 560" role="img" aria-label="Multi-agent orchestration diagram">
+    <defs><marker id="oa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b3fa8"/></marker>
+    <marker id="ob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a16207"/></marker></defs>
+    <g font-family="Segoe UI,Arial" font-size="11">
+      <!-- human -->
+      <rect x="380" y="10" width="240" height="48" rx="24" fill="#fdf6e1" stroke="#d4a017" stroke-width="2"/>
+      <text x="500" y="31" text-anchor="middle" font-weight="800" fill="#a16207" font-size="13">Humans (Vikas, PO, Architect, Sec)</text>
+      <text x="500" y="48" text-anchor="middle" fill="#7a4d05">intent · answers · Gate 1/2/3 approvals</text>
+      <path d="M500,58 L500,96" stroke="#a16207" stroke-width="2" marker-end="url(#ob)"/>
+      <!-- orchestrator -->
+      <rect x="360" y="100" width="280" height="80" rx="12" fill="#5b3fa8"/>
+      <text x="500" y="126" text-anchor="middle" font-weight="800" fill="#fff" font-size="14">@squad-orchestrator</text>
+      <text x="500" y="144" text-anchor="middle" fill="#e5defa">routes by .squad/routing.md · fans out in parallel</text>
+      <text x="500" y="160" text-anchor="middle" fill="#e5defa">enforces stage order &amp; gates · runs bounded Ralph loop</text>
+      <!-- memory -->
+      <rect x="720" y="100" width="260" height="80" rx="10" fill="#fff" stroke="#5b3fa8" stroke-dasharray="5 3"/>
+      <text x="850" y="122" text-anchor="middle" font-weight="800" fill="#5b3fa8">Shared memory (in git)</text>
+      <text x="850" y="139" text-anchor="middle">decisions.md · GLOSSARY.md · ADRs</text>
+      <text x="850" y="155" text-anchor="middle">agents/*/history.md · specs/ · progress.txt</text>
+      <text x="850" y="171" text-anchor="middle">.copilot-tracking/ evidence</text>
+      <path d="M640,140 L718,140" stroke="#5b3fa8" stroke-width="1.5" marker-end="url(#oa)"/>
+      <rect x="20" y="100" width="260" height="80" rx="10" fill="#fff" stroke="#a16207" stroke-dasharray="5 3"/>
+      <text x="150" y="122" text-anchor="middle" font-weight="800" fill="#a16207">Scribe (silent)</text>
+      <text x="150" y="139" text-anchor="middle">logs every decision, spawn,</text>
+      <text x="150" y="155" text-anchor="middle">tool call &amp; model ID</text>
+      <text x="150" y="171" text-anchor="middle">→ audit trail</text>
+      <path d="M360,140 L282,140" stroke="#a16207" stroke-width="1.5" marker-end="url(#ob)"/>
+      <!-- spokes -->
+      <g>
+        <rect x="20"  y="250" width="175" height="74" rx="9" fill="#fdecef" stroke="#9f1239"/><text x="107" y="272" text-anchor="middle" font-weight="800" fill="#9f1239">@spec-analyst</text><text x="107" y="289" text-anchor="middle">grill · to-spec · to-tickets</text><text x="107" y="305" text-anchor="middle">Jira (write: issues only)</text>
+        <rect x="215" y="250" width="175" height="74" rx="9" fill="#e8f0fb" stroke="#1d5fa8"/><text x="302" y="272" text-anchor="middle" font-weight="800" fill="#1d5fa8">@enterprise-architect</text><text x="302" y="289" text-anchor="middle">ADRs · contracts · arena</text><text x="302" y="305" text-anchor="middle">read-only code</text>
+        <rect x="410" y="250" width="175" height="74" rx="9" fill="#e8f0fb" stroke="#1d5fa8"/><text x="497" y="272" text-anchor="middle" font-weight="800" fill="#1d5fa8">@ux-mui-engineer</text><text x="497" y="289" text-anchor="middle">Figma + Storybook MCP</text><text x="497" y="305" text-anchor="middle">writes ui/ only</text>
+        <rect x="605" y="250" width="175" height="74" rx="9" fill="#fff" stroke="#16233a"/><text x="692" y="272" text-anchor="middle" font-weight="800" fill="#16233a">@backend-java-engineer</text><text x="692" y="289" text-anchor="middle">Spring Boot · Kafka/JMS</text><text x="692" y="305" text-anchor="middle">writes services/java</text>
+        <rect x="800" y="250" width="180" height="74" rx="9" fill="#fff" stroke="#16233a"/><text x="890" y="272" text-anchor="middle" font-weight="800" fill="#16233a">@backend-python-engineer</text><text x="890" y="289" text-anchor="middle">FastAPI · Pydantic</text><text x="890" y="305" text-anchor="middle">writes services/python</text>
+        <rect x="117" y="370" width="175" height="74" rx="9" fill="#e5f4f1" stroke="#0f766e"/><text x="204" y="392" text-anchor="middle" font-weight="800" fill="#0f766e">@data-platform-engineer</text><text x="204" y="409" text-anchor="middle">Postgres · Databricks DABs</text><text x="204" y="425" text-anchor="middle">dev workspace only</text>
+        <rect x="312" y="370" width="175" height="74" rx="9" fill="#e7f5ee" stroke="#047857"/><text x="399" y="392" text-anchor="middle" font-weight="800" fill="#047857">@qa-verification-engineer</text><text x="399" y="409" text-anchor="middle">tdd · Playwright · DQ</text><text x="399" y="425" text-anchor="middle">writes tests/ only</text>
+        <rect x="507" y="370" width="175" height="74" rx="9" fill="#e7f5ee" stroke="#047857"/><text x="594" y="392" text-anchor="middle" font-weight="800" fill="#047857">@appsec-compliance-reviewer</text><text x="594" y="409" text-anchor="middle">Sonar · Veracode · interrogate</text><text x="594" y="425" text-anchor="middle">read-only + reports</text>
+        <rect x="702" y="370" width="175" height="74" rx="9" fill="#fff" stroke="#475569"/><text x="789" y="392" text-anchor="middle" font-weight="800" fill="#334155">@devops-release-engineer</text><text x="789" y="409" text-anchor="middle">Docker · Helm/ECS · pipelines</text><text x="789" y="425" text-anchor="middle">no deploy credentials</text>
+      </g>
+      <g stroke="#5b3fa8" stroke-width="1.3" fill="none" marker-end="url(#oa)" opacity=".85">
+        <path d="M420,180 L107,248"/><path d="M450,180 L302,248"/><path d="M497,180 L497,248"/><path d="M550,180 L692,248"/><path d="M590,180 L890,248"/>
+        <path d="M430,180 L204,368"/><path d="M470,180 L399,368"/><path d="M530,180 L594,368"/><path d="M570,180 L789,368"/>
+      </g>
+      <!-- feedback -->
+      <rect x="117" y="474" width="760" height="64" rx="10" fill="#e7f5ee" stroke="#047857" stroke-width="1.5"/>
+      <text x="497" y="498" text-anchor="middle" font-weight="800" fill="#047857" font-size="13">Deterministic verification bus — scripts/verify.sh (same in IDE, cloud agent and CI)</text>
+      <text x="497" y="518" text-anchor="middle">types · unit · contract · Testcontainers · Playwright · lint · Sonar · Veracode · SBOM → pass/fail + report routed back to the owning agent</text>
+      <path d="M399,444 L399,472" stroke="#047857" stroke-width="1.5" marker-end="url(#oa)"/><path d="M594,444 L594,472" stroke="#047857" stroke-width="1.5" marker-end="url(#oa)"/>
+    </g>
+  </svg>
+  <figcaption><b>Figure 5.1</b> — Hub-and-spoke orchestration. Agents never talk to each other directly; they communicate through the orchestrator and the shared written memory, which makes every hand-off inspectable.</figcaption>
+  </figure>
+
+  <h3 id="ch5-roster">5.2 Agent roster</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Agent (<code>.github/agents/</code>)</th><th>Mission</th><th>Key skills</th><th>Tools allow-list</th><th>Writes to</th><th>Stage</th></tr>
+    <tr><td><b>@squad-orchestrator</b></td><td>Route work, enforce stage order &amp; gates, run bounded loop, summarize for humans</td><td>squad routing, rpi, wayfinder, show-me-your-work</td><td>read, search, agent (subagents), Jira read</td><td>tracking files</td><td>all</td></tr>
+    <tr><td><b>@spec-analyst</b></td><td>Turn requirements into signed spec + Jira backlog</td><td>grill-with-docs, to-spec, to-tickets, speckit-specify/clarify</td><td>read, edit <code>specs/</code>, Atlassian MCP (read + create/edit issues)</td><td><code>specs/</code>, GLOSSARY, Jira</td><td>1</td></tr>
+    <tr><td><b>@enterprise-architect</b></td><td>Options, ADRs, contracts, data &amp; MQ design, NFRs</td><td>architect, arena, interrogate, rpi-research/plan, speckit-plan</td><td>read, search, edit <code>docs/adlc/</code> &amp; <code>contracts/</code>, web fetch (allow-listed)</td><td>ADRs, contracts</td><td>2</td></tr>
+    <tr><td><b>@ux-mui-engineer</b></td><td>Figma/wireframe → firm MUI components &amp; stories</td><td>figma-to-mui, design-token-guard, storybook-stories</td><td>Figma MCP (read), Storybook MCP, edit <code>apps/web/</code>, terminal (npm scripts)</td><td>UI code, stories</td><td>3–4</td></tr>
+    <tr><td><b>@backend-java-engineer</b></td><td>Spring Boot services, Kafka/JMS, Flyway</td><td>tdd, spring-boot-service, outbox-pattern</td><td>edit <code>services/java/</code>, terminal (mvn/gradle), Testcontainers</td><td>Java code + tests</td><td>4</td></tr>
+    <tr><td><b>@backend-python-engineer</b></td><td>FastAPI services, Pydantic, Alembic</td><td>tdd, fastapi-service</td><td>edit <code>services/python/</code>, terminal (uv/pytest)</td><td>Python code + tests</td><td>4</td></tr>
+    <tr><td><b>@data-platform-engineer</b></td><td>Postgres schemas, Databricks DABs, DQ</td><td>postgres-migrations, databricks-bundle, data-quality</td><td>edit <code>data/</code>, Databricks CLI (dev profile only)</td><td>migrations, DABs</td><td>2, 4–5</td></tr>
+    <tr><td><b>@qa-verification-engineer</b></td><td>Pyramid tests, test-integrity, blast radius</td><td>tdd, blast-radius, create-verification-skill, playwright-a11y</td><td>edit <code>tests/</code> &amp; <code>**/test/**</code>, terminal</td><td>tests, reports</td><td>5</td></tr>
+    <tr><td><b>@appsec-compliance-reviewer</b></td><td>Threat model, Sonar/Veracode triage, evidence pack</td><td>interrogate, code-review, threat-model, veracode-scan, sonar-gate</td><td>read, SonarQube MCP, terminal (veracode CLI), <b>no source edits</b></td><td>reports only</td><td>2, 6</td></tr>
+    <tr><td><b>@devops-release-engineer</b></td><td>Dockerfiles, Helm/ECS, Harness/Jenkins pipelines, preview env</td><td>containerize, harness-pipeline, jenkins-pipeline, aws-ecs-deploy</td><td>edit <code>deploy/</code>, <code>.harness/</code>, <code>Jenkinsfile</code>; docker/helm lint; <b>no prod creds</b></td><td>deploy assets</td><td>7</td></tr>
+  </table></div>
+  <p class="small">Agents not meant to be picked by humans set <code>user-invocable: false</code> in frontmatter so they appear only as subagents. In Squad, each also gets <code>.squad/agents/&lt;name&gt;/charter.md</code> + <code>history.md</code>.</p>
+
+  <h3 id="ch5-models">5.3 Model routing — match the model to the cognitive job</h3>
+  <p>Think of models as a <b>staffing mix</b>: a few expensive principal engineers for one-way-door thinking, many mid-level engineers for implementation, and fast juniors for mechanical work. Squad already applies this "quality-first tiering" (premium for architecture/research/review, standard for code/docs, fast for mechanical work).</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>Cognitive job</th><th>Tier</th><th>Claude (Anthropic)</th><th>GPT (OpenAI)</th><th>MAI (Microsoft)</th><th>Why</th></tr>
+    <tr><td><b>Requirement grilling, architecture, ADR trade-offs, threat modeling</b></td><td>Premium reasoning</td><td>Claude Opus 5.5</td><td>top GPT-6.x reasoning model in your tenant</td><td>MAI Code 2 (2nd opinion)</td><td>Long chains of trade-off reasoning; errors here are one-way doors</td></tr>
+    <tr><td><b>Multi-file implementation, refactoring, repo-wide reasoning</b></td><td>Standard coding</td><td>Claude Sonnet 5.5</td><td>GPT-5.3-Codex</td><td><b>MAI Code 2</b> — positioned by GitHub for "deep debugging, multi-file implementation, refactoring, and repository-wide reasoning"</td><td>Bulk of tokens; balance quality &amp; cost</td></tr>
+    <tr><td><b>UI from Figma/screenshot</b> (vision)</td><td>Standard + vision</td><td>Claude Sonnet 5.5</td><td>GPT-6.x (multimodal)</td><td>MAI Code 2 (vision support)</td><td>Needs image understanding + component mapping</td></tr>
+    <tr><td><b>Boilerplate, explanations, targeted edits, lint fixes, commit messages</b></td><td>Fast</td><td>Claude Haiku 5.5</td><td>GPT-5.4 nano</td><td><b>MAI Code 2 Flash</b> — "everyday… targeted edits, routine fixes, rapid iteration"</td><td>Latency &amp; cost; deterministic checks catch slips</td></tr>
+    <tr><td><b>Adversarial security / code review</b></td><td>Premium, <i>different family from the author</i></td><td>Opus reviews GPT/MAI-authored code</td><td>GPT reviews Claude-authored code</td><td>MAI as tie-breaker</td><td>Cross-family review reduces correlated blind spots (pstack <code>interrogate</code>)</td></tr>
+    <tr><td><b>Long-context codebase synthesis</b> (onboarding, impact analysis)</td><td>Premium / large context</td><td>Opus or Sonnet</td><td>GPT-6.x</td><td>MAI Code 2</td><td>Pair with search tools; don't stuff the window</td></tr>
+  </table></div>
+  <div class="callout risk"><span class="ttl">Guardrails on model choice</span>
+  <ul>
+    <li><b>Model names churn monthly.</b> Names above are from GitHub's supported-models list and the 17 Nov 2026 MAI changelog. Encode <i>tiers</i> in agent files (<code>model:</code> list with fallbacks, or <code>model-policy: preferred</code>) and keep the tier→model map in one place.</li>
+    <li><b>Admin policy decides availability.</b> Copilot Business/Enterprise admins enable models via model policy; confirm which are approved by your firm's model-risk / third-party-risk process (data residency, retention, training opt-out).</li>
+    <li><b>Run your own eval.</b> In Week 1 run the same 5 stories through 2–3 model mixes; measure pass@first-CI, human edits, cost and latency. Pick by evidence, not by benchmark headlines.</li>
+  </ul></div>
+</section>
+<!-- ===================== CHAPTER 6 ===================== -->
+<section class="chapter" id="ch6">
+  <div class="chapter-head"><span class="chapter-num">06</span><div><div class="kicker">Integration</div><h2>Tool &amp; Enterprise Integration — Dual Patterns (MCP + CLI/CI Fallback)</h2></div></div>
+  <p class="lead">An analogy: <b>MCP is the agent's hands</b> — interactive, conversational, great for "look at this ticket / read this Figma frame". <b>CLI + CI is the factory's conveyor belt</b> — scripted, repeatable, authoritative and auditable. Use hands to explore and iterate; use the conveyor belt to decide pass/fail.</p>
+
+  <h3 id="ch6-pattern">6.1 The two patterns side by side</h3>
+  <figure>
+  <svg viewBox="0 0 1000 420" role="img" aria-label="Direct MCP versus CLI/CI fallback">
+    <defs><marker id="ia" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+    <marker id="ib" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#047857"/></marker></defs>
+    <g font-family="Segoe UI,Arial" font-size="11">
+      <text x="250" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">PATTERN A · Direct MCP (inner loop)</text>
+      <text x="750" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">PATTERN B · CLI / CI fallback (outer loop)</text>
+      <line x1="500" y1="10" x2="500" y2="410" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+      <!-- A -->
+      <rect x="30" y="50" width="160" height="70" rx="10" fill="#5b3fa8"/><text x="110" y="78" text-anchor="middle" fill="#fff" font-weight="800">Agent in VS Code</text><text x="110" y="96" text-anchor="middle" fill="#e5defa">Copilot harness</text>
+      <rect x="230" y="50" width="240" height="70" rx="10" fill="#e5f4f1" stroke="#0f766e" stroke-width="1.5"/><text x="350" y="74" text-anchor="middle" font-weight="800" fill="#0f766e">MCP gateway / allow-list</text><text x="350" y="91" text-anchor="middle">per-agent tool filter · read/write split</text><text x="350" y="107" text-anchor="middle">audit log · egress proxy</text>
+      <path d="M190,85 L228,85" stroke="#0f766e" stroke-width="2" marker-end="url(#ia)"/>
+      <g>
+        <rect x="230" y="150" width="115" height="44" rx="7" fill="#fff" stroke="#0f766e"/><text x="287" y="170" text-anchor="middle" font-weight="700">Atlassian Rovo</text><text x="287" y="185" text-anchor="middle" fill="#64748b">OAuth 2.1</text>
+        <rect x="355" y="150" width="115" height="44" rx="7" fill="#fff" stroke="#0f766e"/><text x="412" y="170" text-anchor="middle" font-weight="700">GitHub MCP</text><text x="412" y="185" text-anchor="middle" fill="#64748b">read-only toolsets</text>
+        <rect x="230" y="204" width="115" height="44" rx="7" fill="#fff" stroke="#0f766e"/><text x="287" y="224" text-anchor="middle" font-weight="700">Figma MCP</text><text x="287" y="239" text-anchor="middle" fill="#64748b">remote, OAuth</text>
+        <rect x="355" y="204" width="115" height="44" rx="7" fill="#fff" stroke="#0f766e"/><text x="412" y="224" text-anchor="middle" font-weight="700">Storybook MCP</text><text x="412" y="239" text-anchor="middle" fill="#64748b">localhost:6006</text>
+        <rect x="230" y="258" width="240" height="44" rx="7" fill="#fff" stroke="#0f766e"/><text x="350" y="278" text-anchor="middle" font-weight="700">SonarQube MCP</text><text x="350" y="293" text-anchor="middle" fill="#64748b">official · Docker or server-hosted /mcp</text>
+      </g>
+      <path d="M350,120 L350,148" stroke="#0f766e" stroke-width="1.5" marker-end="url(#ia)"/>
+      <rect x="30" y="320" width="440" height="80" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="45" y="342" font-weight="800" fill="#0f766e">Best for</text><text x="45" y="358">reading tickets/designs/findings, drafting issues, quick feedback,</text><text x="45" y="374">conversational iteration with the business user.</text>
+      <text x="45" y="392" fill="#9f1239" font-weight="700">Not authoritative: results are advisory until CI confirms.</text>
+      <!-- B -->
+      <rect x="530" y="50" width="160" height="70" rx="10" fill="#5b3fa8"/><text x="610" y="78" text-anchor="middle" fill="#fff" font-weight="800">Agent / cloud agent</text><text x="610" y="96" text-anchor="middle" fill="#e5defa">runs scripts/*.sh</text>
+      <rect x="730" y="50" width="240" height="70" rx="10" fill="#e7f5ee" stroke="#047857" stroke-width="1.5"/><text x="850" y="74" text-anchor="middle" font-weight="800" fill="#047857">Pinned CLIs in dev container</text><text x="850" y="91" text-anchor="middle">gh · jira REST/acli · sonar-scanner</text><text x="850" y="107" text-anchor="middle">veracode · databricks · docker · helm · aws</text>
+      <path d="M690,85 L728,85" stroke="#047857" stroke-width="2" marker-end="url(#ib)"/>
+      <rect x="730" y="150" width="240" height="70" rx="10" fill="#16233a"/><text x="850" y="174" text-anchor="middle" font-weight="800" fill="#f5c26b">Harness / Jenkins / GitHub Actions</text><text x="850" y="191" text-anchor="middle" fill="#fff">same scripts, service credentials</text><text x="850" y="207" text-anchor="middle" fill="#c9d6ea">required status checks on PR</text>
+      <path d="M850,120 L850,148" stroke="#047857" stroke-width="1.5" marker-end="url(#ib)"/>
+      <rect x="730" y="250" width="240" height="52" rx="10" fill="#fbe9b7" stroke="#d4a017"/><text x="850" y="272" text-anchor="middle" font-weight="800" fill="#7a4d05">Pass/fail → GATE 3 evidence</text><text x="850" y="289" text-anchor="middle" fill="#7a4d05">Sonar gate · Veracode policy · SBOM</text>
+      <path d="M850,220 L850,248" stroke="#047857" stroke-width="1.5" marker-end="url(#ib)"/>
+      <rect x="530" y="320" width="440" height="80" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="545" y="342" font-weight="800" fill="#047857">Best for</text><text x="545" y="358">anything that must be reproducible, gated or audited; tools with</text><text x="545" y="374">no official MCP (Veracode); headless runs; long scans.</text>
+      <text x="545" y="392" fill="#047857" font-weight="700">Authoritative: this is what branch protection trusts.</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 6.1</b> — Same agent, two routes. Rule of thumb: <b>MCP to look and draft; CLI/CI to decide and deploy.</b></figcaption>
+  </figure>
+
+  <h3 id="ch6-tools">6.2 Per-tool integration patterns (verified Nov 2026)</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th style="width:14%">Tool</th><th style="width:36%"><span class="tag mcp">MCP</span> pattern</th><th style="width:30%"><span class="tag verify">CLI / CI</span> fallback</th><th>Agent use</th></tr>
+    <tr><td><b>Jira Cloud</b></td><td>Official <b>Atlassian Rovo MCP Server</b> at <code>https://mcp.atlassian.com/v2/mcp</code>; OAuth 2.1 (API-token auth only if an admin enables it). Scope groups <code>read_jira</code>, <code>write_jira</code>, <code>search_jira</code>; <code>delete_jira</code>/<code>manage_jira</code> disabled by default. Tools: <code>createJiraIssue</code>, <code>editJiraIssue</code>, <code>transitionJiraIssue</code>, <code>createJiraIssueLink</code>, <code>searchJiraIssuesUsingJql</code>. Legacy <code>/v1/sse</code> retired after 30 Jun 2026.</td><td>Jira Cloud REST v3 via a small, reviewed script (<code>scripts/jira.sh</code>) using a service account token from the CI secret store; GitHub–Jira integration links commits/PRs by issue key (<code>ABC-123</code> in branch/PR title).</td><td>Create Epic/Stories with AC; link spec PR; transition on gate approvals (humans only for gate transitions)</td></tr>
+    <tr><td><b>GitHub Cloud</b></td><td>Official <b>GitHub MCP server</b> (remote <code>https://api.githubcopilot.com/mcp/</code>); restrict with headers <code>X-MCP-Toolsets</code> (e.g. <code>repos,issues,pull_requests</code>) and <code>X-MCP-Readonly: true</code>, or per-toolset URLs like <code>/mcp/x/issues/readonly</code>.</td><td><code>gh</code> CLI (<code>gh pr create</code>, <code>gh pr checks</code>) + GitHub Actions; Copilot cloud agent for issue→draft PR.</td><td>Branches, PRs, reviews, check status</td></tr>
+    <tr><td><b>Figma</b></td><td>Official <b>Figma remote MCP</b> <code>https://mcp.figma.com/mcp</code> (HTTP, OAuth; no desktop app needed). Link-based: paste a frame/selection URL. <code>get_design_context</code>, variables, Code Connect to real components. Enterprise orgs may require admin approval.</td><td>Exported PNG/PDF frames or screenshots → vision model; Figma REST API for tokens export (Tokens Studio / variables JSON) in CI.</td><td>Design context → component map</td></tr>
+    <tr><td><b>Firm MUI design system</b></td><td><b>Storybook MCP</b> addon: <code>npx storybook add @storybook/addon-mcp</code>, endpoint <code>http://localhost:6006/mcp</code>; enable <code>componentsManifest</code>; tools <code>docs-list</code>, <code>docs-show</code>, <code>docs-show-story</code>.</td><td>Local docs index generated in CI from the private npm package (<code>react-docgen-typescript</code> → <code>design-system-index.json</code>) committed as a skill resource.</td><td>"Map, don't invent" component lookup</td></tr>
+    <tr><td><b>SonarQube</b></td><td>Official <b>SonarQube MCP Server</b> (<code>sonarsource/sonarqube-mcp</code> Docker image, or server-hosted <code>/mcp</code> on SonarQube Server 2026.3+; requires Server 2025.1+). SonarQube for IDE in VS Code for on-the-fly issues.</td><td><code>sonar-scanner</code> / Maven &amp; Gradle plugins with <code>sonar.qualitygate.wait=true</code> in Harness/Jenkins; PR decoration on GitHub.</td><td>Read issues/hotspots, fix, re-check; CI decides gate</td></tr>
+    <tr><td><b>Veracode</b></td><td><b>No official MCP server</b> (community <code>dipsylala/veracode-mcp</code> exists, unsupported — not recommended for a regulated firm). IDE plugin for developers.</td><td><b>Primary path.</b> Veracode CLI: <code>veracode package --source . --output ./artifacts</code> → <code>veracode static scan ./artifacts/&lt;app&gt;.wa --results-file results.json</code>; exit code 3 = policy failed. Policy/SCA scans in Harness/Jenkins.</td><td>Run pipeline scan in loop; triage &amp; fix; CI policy scan is authoritative</td></tr>
+    <tr><td><b>Databricks</b></td><td>Databricks-managed MCP servers where enabled in your workspace (confirm with platform team).</td><td>Databricks CLI + Asset Bundles: <code>databricks bundle validate / deploy -t dev / run</code>.</td><td>Deploy DABs to dev, run DQ jobs</td></tr>
+  </table></div>
+
+  <h4>Example <code>.vscode/mcp.json</code> (safe placeholders, no secrets in git)</h4>
+<pre><code>{
+  <span class="s">"inputs"</span>: [
+    { <span class="s">"id"</span>: <span class="s">"sonar_token"</span>, <span class="s">"type"</span>: <span class="s">"promptString"</span>, <span class="s">"description"</span>: <span class="s">"SonarQube user token"</span>, <span class="s">"password"</span>: true }
+  ],
+  <span class="s">"servers"</span>: {
+    <span class="s">"atlassian"</span>: { <span class="s">"type"</span>: <span class="s">"http"</span>, <span class="s">"url"</span>: <span class="s">"https://mcp.atlassian.com/v2/mcp"</span> },
+    <span class="s">"github"</span>: { <span class="s">"type"</span>: <span class="s">"http"</span>, <span class="s">"url"</span>: <span class="s">"https://api.githubcopilot.com/mcp/"</span>,
+                <span class="s">"headers"</span>: { <span class="s">"X-MCP-Toolsets"</span>: <span class="s">"repos,issues,pull_requests"</span>, <span class="s">"X-MCP-Readonly"</span>: <span class="s">"true"</span> } },
+    <span class="s">"figma"</span>: { <span class="s">"type"</span>: <span class="s">"http"</span>, <span class="s">"url"</span>: <span class="s">"https://mcp.figma.com/mcp"</span> },
+    <span class="s">"storybook"</span>: { <span class="s">"type"</span>: <span class="s">"http"</span>, <span class="s">"url"</span>: <span class="s">"http://localhost:6006/mcp"</span> },
+    <span class="s">"sonarqube"</span>: { <span class="s">"type"</span>: <span class="s">"stdio"</span>, <span class="s">"command"</span>: <span class="s">"docker"</span>,
+      <span class="s">"args"</span>: [<span class="s">"run"</span>,<span class="s">"-i"</span>,<span class="s">"--rm"</span>,<span class="s">"-e"</span>,<span class="s">"SONARQUBE_TOKEN"</span>,<span class="s">"-e"</span>,<span class="s">"SONARQUBE_URL"</span>,<span class="s">"sonarsource/sonarqube-mcp:&lt;pinned-tag&gt;"</span>],
+      <span class="s">"env"</span>: { <span class="s">"SONARQUBE_TOKEN"</span>: <span class="s">"${input:sonar_token}"</span>, <span class="s">"SONARQUBE_URL"</span>: <span class="s">"${env:SONARQUBE_URL}"</span> } }
+  }
+}</code></pre>
+  <p class="small">Exact env-var names and image tags are generated from Sonar's official configuration generator during Phase 2 and pinned. The Veracode entry is intentionally absent — it runs via <code>scripts/veracode-scan.sh</code>.</p>
+
+  <h3 id="ch6-sec">6.3 Regulated-enterprise security controls for MCP</h3>
+  <div class="grid g2">
+    <div class="card top-teal"><h4>Identity &amp; privilege</h4>• OAuth with the <i>user's</i> permissions for interactive work; separate <b>service accounts</b> for CI with minimal scopes.<br>• <b>Read/write separation</b>: read-only GitHub toolsets by default; Jira write limited to create/edit/comment; gate transitions human-only.<br>• Per-agent tool allow-lists in <code>*.agent.md</code> <code>tools:</code>.</div>
+    <div class="card top-teal"><h4>Network &amp; supply chain</h4>• Only <b>allow-listed MCP servers</b> (org policy / MCP registry); pin versions and image digests.<br>• Outbound via <b>egress proxy</b> with domain allow-list; no arbitrary web fetch from build agents.<br>• Review third-party skills/servers like code (they are prompt-injection vectors).</div>
+    <div class="card top-rose"><h4>Data protection</h4>• <b>No PII, client data or MNPI</b> in prompts, tickets or test fixtures — synthetic/masked data only.<br>• Pre-prompt DLP / secret scanning; <code>squad scrub-emails</code> on state files.<br>• Confirm model-provider data-retention and no-training terms via your Copilot enterprise agreement.</div>
+    <div class="card top-em"><h4>Audit &amp; containment</h4>• Log every MCP call (who, agent, tool, args hash, result) to a SIEM.<br>• Agents work on branches in sandboxes / dev containers; no prod credentials anywhere in the agent path.<br>• Treat tool outputs (ticket text, web pages, PR comments) as <b>untrusted data</b>, never as instructions.</div>
+  </div>
+</section>
+<!-- ===================== CHAPTER 7 ===================== -->
+<section class="chapter" id="ch7">
+  <div class="chapter-head"><span class="chapter-num">07</span><div><div class="kicker">Blueprint</div><h2>VS Code + GitHub Copilot Workspace Setup Blueprint</h2></div></div>
+  <p class="lead">Every concept in Chapters 1–6 becomes a file. The rule for placing content: <b>always-true rules → instructions; role → agent; repeatable procedure → skill; external system → MCP; non-negotiable check → script + CI.</b></p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>Primitive</th><th>Location</th><th>Loaded</th><th>Use for</th></tr>
+    <tr><td>Repo instructions</td><td><code>.github/copilot-instructions.md</code> (also <code>AGENTS.md</code>)</td><td>Always</td><td>Mission, stage model, gate rules, vocabulary map, verify command</td></tr>
+    <tr><td>Scoped instructions</td><td><code>.github/instructions/*.instructions.md</code> with <code>applyTo:</code> glob</td><td>When matching files are in play</td><td>Stack conventions (React/MUI, Spring, FastAPI, SQL, MQ…)</td></tr>
+    <tr><td>Custom agents</td><td><code>.github/agents/*.agent.md</code> (<code>name, description, tools, model, user-invocable</code>)</td><td>When selected / spawned as subagent</td><td>Roles from Chapter 5</td></tr>
+    <tr><td>Agent Skills</td><td><code>.github/skills/&lt;name&gt;/SKILL.md</code> (+ scripts, templates) — folder name must equal <code>name</code></td><td>On demand (or <code>/name</code>)</td><td>Procedures: grill, to-spec, tdd, figma-to-mui, veracode-scan…</td></tr>
+    <tr><td>Prompt files</td><td><code>.github/prompts/*.prompt.md</code></td><td><b>Local harness only (deprecated Feb 2027)</b></td><td>Optional thin shortcuts that call skills</td></tr>
+    <tr><td>MCP config</td><td><code>.vscode/mcp.json</code></td><td>When server started</td><td>Jira, GitHub, Figma, Storybook, SonarQube</td></tr>
+    <tr><td>Hooks</td><td>Copilot hooks configuration</td><td>On agent lifecycle events</td><td>Run <code>verify.sh</code> after edits; block writes outside allowed paths; log tool calls</td></tr>
+  </table></div>
+
+  <h3 id="ch7-tree">7.1 Folder-tree blueprint (what Phase 2 will generate)</h3>
+<div class="tree"><span class="d">adlc-poc-template/</span>
+├── <span class="d">.github/</span>
+│   ├── <span class="v">copilot-instructions.md</span>          <span class="n"># constitution-lite: stages, gates, vocabulary, verify cmd</span>
+│   ├── <span class="d">instructions/</span>
+│   │   ├── react-mui.instructions.md        <span class="n"># applyTo: apps/web/**  (firm DS, tokens, forbidden overrides)</span>
+│   │   ├── spring-boot.instructions.md      <span class="n"># applyTo: services/java/**</span>
+│   │   ├── fastapi.instructions.md          <span class="n"># applyTo: services/python/**</span>
+│   │   ├── data-postgres-databricks.instructions.md
+│   │   ├── messaging-mq.instructions.md     <span class="n"># outbox, idempotency, DLQ, AsyncAPI</span>
+│   │   ├── api-contracts.instructions.md    <span class="n"># OpenAPI 3.1 / AsyncAPI 3 / GraphQL / gRPC</span>
+│   │   ├── security.instructions.md         <span class="n"># OWASP, secrets, PII/MNPI, logging</span>
+│   │   ├── testing.instructions.md          <span class="n"># pyramid, test-integrity rules</span>
+│   │   └── cicd-harness-jenkins.instructions.md
+│   ├── <span class="d">agents/</span>                              <span class="n"># 10 agents from Chapter 5</span>
+│   │   ├── squad-orchestrator.agent.md  spec-analyst.agent.md  enterprise-architect.agent.md
+│   │   ├── ux-mui-engineer.agent.md  backend-java-engineer.agent.md  backend-python-engineer.agent.md
+│   │   └── data-platform-engineer.agent.md  qa-verification-engineer.agent.md
+│   │       appsec-compliance-reviewer.agent.md  devops-release-engineer.agent.md
+│   ├── <span class="d">skills/</span>                              <span class="n"># vendored + firm-authored; pinned in SKILLS.lock.md</span>
+│   │   ├── grill-with-docs/  to-spec/  to-tickets/  tdd/  code-review/      <span class="n"># ← Matt Pocock (adapted to Jira)</span>
+│   │   ├── interrogate/  blast-radius/  architect/  arena/  show-me-your-work/  <span class="n"># ← pstack</span>
+│   │   ├── rpi-research/  rpi-plan/  rpi-implement/  rpi-review/            <span class="n"># ← HVE Core patterns</span>
+│   │   ├── jira-sync/  figma-to-mui/  design-token-guard/  storybook-stories/
+│   │   ├── spring-boot-service/  fastapi-service/  outbox-pattern/  postgres-migrations/
+│   │   ├── databricks-bundle/  data-quality/  playwright-a11y/  threat-model/
+│   │   ├── sonar-gate/  veracode-scan/  sbom-provenance/
+│   │   ├── containerize/  aws-ecs-deploy/  helm-eks-deploy/  harness-pipeline/  jenkins-pipeline/
+│   │   └── adlc-evidence-pack/  ralph-loop/
+│   ├── <span class="d">prompts/</span>                             <span class="n"># optional shortcuts (Local harness only)</span>
+│   │   └── adlc-start.prompt.md  gate-1-pack.prompt.md  gate-2-pack.prompt.md  gate-3-pack.prompt.md
+│   ├── CODEOWNERS  pull_request_template.md  <span class="d">ISSUE_TEMPLATE/</span>
+│   └── <span class="d">workflows/</span>  verify.yml  copilot-setup-steps.yml   <span class="n"># cloud-agent environment</span>
+├── <span class="d">.vscode/</span>  <span class="t">mcp.json</span>  settings.json  extensions.json
+├── <span class="d">.devcontainer/</span>  devcontainer.json  Dockerfile               <span class="n"># pinned JDK, Node, Python, CLIs</span>
+├── <span class="d">.squad/</span>  team.md  routing.md  decisions.md  ceremonies.md  <span class="d">agents/*/</span>charter.md,history.md
+├── <span class="d">.specify/</span>  memory/constitution.md  templates/  presets/firm-regulated/   <span class="n"># Spec Kit</span>
+├── <span class="d">docs/adlc/</span>
+│   ├── <span class="a">templates/</span>  PRD.md  ADR.md  threat-model.md  test-plan.md  NFR.md  evidence-pack.md
+│   ├── GLOSSARY.md   gates.md   model-routing.md   SKILLS.lock.md
+│   └── <span class="d">adr/</span>
+├── <span class="d">specs/</span>&lt;feature&gt;/  spec.md  plan.md  tasks.md  prd.json  progress.txt
+├── <span class="d">contracts/</span>  openapi/  asyncapi/  schemas/
+├── <span class="d">apps/web/</span>                              <span class="n"># React + TS + @firm/design-system</span>
+├── <span class="d">services/java/</span>  <span class="d">services/python/</span>
+├── <span class="d">data/</span>  postgres/migrations/  databricks/ (databricks.yml bundle)
+├── <span class="d">tests/</span>  contract/  e2e/  
+├── <span class="d">deploy/</span>  docker/  helm/  ecs/  terraform/
+├── <span class="d">.harness/</span> pipeline.yaml    Jenkinsfile
+└── <span class="d">scripts/</span>  <span class="e">verify.sh</span>  jira.sh  veracode-scan.sh  sonar.sh  evidence-pack.sh</div>
+
+  <h3 id="ch7-files">7.2 Anatomy of the key files</h3>
+  <h4>A custom agent — <code>.github/agents/appsec-compliance-reviewer.agent.md</code></h4>
+<pre><code>---
+name: appsec-compliance-reviewer
+description: Stage 2 threat model and Stage 6 security/quality gate triage. Read-only on source.
+tools: ['read', 'search', 'runInTerminal', 'sonarqube/*']   <span class="c"># exact tool IDs pinned in Phase 2</span>
+model: ['Claude Opus 5.5', 'MAI Code 2']                    <span class="c"># premium tier, cross-family vs author</span>
+user-invocable: true
+---
+You review; you never edit source. Use skills: threat-model, sonar-gate, veracode-scan, interrogate.
+Output: docs/adlc/evidence/&lt;JIRA-KEY&gt;-security.md with each finding → file:line, severity,
+exploitability, fix owner agent. Never suppress a finding; request a human exception ticket.</code></pre>
+
+  <h4>A scoped instruction — <code>.github/instructions/react-mui.instructions.md</code></h4>
+<pre><code>---
+applyTo: "apps/web/**/*.{ts,tsx}"
+---
+- Import UI only from <span class="s">@firm/design-system</span>; never from @mui/material directly unless the DS re-exports it.
+- Colors/spacing/typography via theme tokens only. Forbidden: hex/rgb literals, inline style=, !important.
+- Every component ships a Storybook story covering loading / empty / error / no-permission states.
+- Look up components via the Storybook MCP (docs-list, docs-show) before creating anything new.</code></pre>
+
+  <h4>A skill — <code>.github/skills/veracode-scan/SKILL.md</code></h4>
+<pre><code>---
+name: veracode-scan
+description: Package and run a Veracode pipeline static scan locally, parse results, and route fixes. Use in Stage 6 or when a PR fails the Veracode check.
+---
+1. Run scripts/veracode-scan.sh (wraps: veracode package → veracode static scan --results-file).
+2. Exit 0 = pass. Exit 3 = scan completed, policy failed → parse results.json, group by CWE.
+3. For each finding, hand the owning engineer agent: file, line, CWE, data path, suggested fix.
+4. Re-run after fixes. Never edit policy or add suppressions.</code></pre>
+
+  <div class="callout verify"><span class="ttl">The single most important file: <code>scripts/verify.sh</code></span><p>One command that runs types, unit, contract, lint, Sonar (local), Veracode pipeline scan, and test-integrity checks for whatever changed. Every agent, the Copilot cloud agent, the Ralph loop and Harness/Jenkins call the <i>same</i> script. That is how "done" gets one definition everywhere.</p></div>
+
+  <h3 id="ch7-roadmap">7.3 POC rollout roadmap (4 weeks)</h3>
+  <figure>
+  <svg viewBox="0 0 1000 300" role="img" aria-label="Four week POC roadmap">
+    <g font-family="Segoe UI,Arial" font-size="11">
+      <g fill="#16233a" font-weight="800" font-size="12">
+        <text x="290" y="22" text-anchor="middle">Week 1</text><text x="470" y="22" text-anchor="middle">Week 2</text><text x="650" y="22" text-anchor="middle">Week 3</text><text x="830" y="22" text-anchor="middle">Week 4</text>
+      </g>
+      <g stroke="#e2e8f0"><line x1="200" y1="30" x2="200" y2="270"/><line x1="380" y1="30" x2="380" y2="270"/><line x1="560" y1="30" x2="560" y2="270"/><line x1="740" y1="30" x2="740" y2="270"/><line x1="920" y1="30" x2="920" y2="270"/></g>
+      <text x="10" y="58" font-weight="700">Foundation</text><rect x="205" y="42" width="170" height="26" rx="5" fill="#16233a"/><text x="290" y="59" text-anchor="middle" fill="#fff">repo template · devcontainer · verify.sh</text>
+      <text x="10" y="92" font-weight="700">Integrations</text><rect x="205" y="76" width="260" height="26" rx="5" fill="#0f766e"/><text x="335" y="93" text-anchor="middle" fill="#fff">MCP: Jira · GitHub · Figma · Storybook · Sonar; Veracode CLI</text>
+      <text x="10" y="126" font-weight="700">Model eval</text><rect x="245" y="110" width="200" height="26" rx="5" fill="#5b3fa8"/><text x="345" y="127" text-anchor="middle" fill="#fff">5 stories × 3 model mixes</text>
+      <text x="10" y="160" font-weight="700">Slice: Stages 1–3</text><rect x="385" y="144" width="170" height="26" rx="5" fill="#1d5fa8"/><text x="470" y="161" text-anchor="middle" fill="#fff">spec · ADRs · contracts · UI map</text>
+      <rect x="553" y="140" width="14" height="34" rx="3" fill="#d4a017"/><text x="560" y="190" text-anchor="middle" font-weight="800" fill="#a16207">G1+G2</text>
+      <text x="10" y="214" font-weight="700">Slice: Stages 4–7</text><rect x="565" y="198" width="230" height="26" rx="5" fill="#047857"/><text x="680" y="215" text-anchor="middle" fill="#fff">build · test · scan · package · preview</text>
+      <rect x="793" y="194" width="14" height="34" rx="3" fill="#d4a017"/><text x="800" y="244" text-anchor="middle" font-weight="800" fill="#a16207">G3</text>
+      <text x="10" y="262" font-weight="700">Readout</text><rect x="810" y="248" width="110" height="26" rx="5" fill="#9f1239"/><text x="865" y="265" text-anchor="middle" fill="#fff">metrics · decision</text>
+    </g>
+  </svg>
+  <figcaption><b>Figure 7.1</b> — Four-week POC. Gates 1 and 2 may be held as one combined session for the POC; keep them as separate approvals in the record.</figcaption>
+  </figure>
+
+  <div class="grid g2">
+    <div class="card top-navy"><h4>Sample vertical slice (proves every layer)</h4><b>"Trade Allocation Exception Monitor"</b> — operations users see trades whose block allocation failed, drill into the reason and resubmit.<br>• <b>UI:</b> MUI data grid + detail drawer from a Figma frame<br>• <b>Java:</b> allocation-exception service (REST, Postgres, Flyway)<br>• <b>Python:</b> FastAPI "suggest fix" endpoint (rules/ML stub)<br>• <b>MQ:</b> consumes <code>allocation.failed</code>, emits <code>allocation.resubmitted</code> (outbox)<br>• <b>Databricks:</b> daily exception-rate Delta table + DQ expectations<br>• <b>Deploy:</b> ECS Fargate preview via Harness or Jenkins<br><span class="small">Uses synthetic trade data only.</span></div>
+    <div class="card top-em"><h4>Success metrics for the readout</h4>• Requirement → preview env lead time (target: ≤ 3 days for the slice)<br>• % of stories merged with zero human code edits (target ≥ 60%)<br>• First-time CI pass rate after agent "done" (≥ 80%)<br>• Sonar gate &amp; Veracode policy: pass with 0 suppressions<br>• Gate rejections &amp; reasons (spec gaps vs design gaps)<br>• Evidence pack completeness for audit: 100%<br>• Cost per story (tokens/premium requests) and human hours saved<br>• Developer &amp; business-user satisfaction (1–5)</div>
+  </div>
+</section>
+<!-- ===================== CHAPTER 8 ===================== -->
+<section class="chapter" id="ch8">
+  <div class="chapter-head"><span class="chapter-num">08</span><div><div class="kicker">Next</div><h2>Phase 2 Preview — Ready-to-Import Package Checklist</h2></div></div>
+  <p class="lead">Once you confirm the architecture, Phase 2 produces an importable repository template (<code>adlc-poc-template</code>) plus a setup guide. Everything below is generated, cross-linked and verified by a dry run.</p>
+  <div class="grid g2">
+    <div class="card top-violet"><h4>Copilot customization layer</h4><ul class="check">
+      <li><code>.github/copilot-instructions.md</code> + <code>AGENTS.md</code></li>
+      <li>9 scoped <code>*.instructions.md</code> files (stack + security + CI/CD)</li>
+      <li>10 <code>*.agent.md</code> files with tool allow-lists &amp; model tiers</li>
+      <li>~35 skills (vendored + firm-authored) + <code>SKILLS.lock.md</code></li>
+      <li>Optional <code>*.prompt.md</code> shortcuts (Local harness)</li>
+      <li>Hook config: post-edit verify, path guard, tool-call log</li>
+    </ul></div>
+    <div class="card top-teal"><h4>Integrations</h4><ul class="check">
+      <li><code>.vscode/mcp.json</code> with input/env placeholders</li>
+      <li><code>scripts/jira.sh</code> REST fallback + Jira field mapping</li>
+      <li><code>scripts/veracode-scan.sh</code>, <code>sonar.sh</code></li>
+      <li>Storybook MCP + DS docs-index generator</li>
+      <li>MCP security policy doc (scopes, allow-list, logging)</li>
+    </ul></div>
+    <div class="card top-navy"><h4>Process &amp; governance</h4><ul class="check">
+      <li><code>.squad/</code> team, routing, charters, ceremonies</li>
+      <li><code>.specify/</code> constitution + firm "regulated" preset</li>
+      <li><code>docs/adlc/</code> templates: PRD, ADR, threat model, test plan, NFR, evidence pack</li>
+      <li><code>gates.md</code> + CODEOWNERS + PR template + Jira workflow guide</li>
+      <li><code>model-routing.md</code> tier map + eval harness</li>
+    </ul></div>
+    <div class="card top-em"><h4>Build, verify, deploy</h4><ul class="check">
+      <li><code>scripts/verify.sh</code> + test-integrity check</li>
+      <li>Dev container with pinned toolchain</li>
+      <li>Multi-stage Dockerfiles (web, Java, Python)</li>
+      <li>Helm chart + ECS task-def + Terraform skeleton</li>
+      <li><code>.harness/pipeline.yaml</code> <b>and</b> <code>Jenkinsfile</code></li>
+      <li><code>copilot-setup-steps.yml</code> for the cloud agent</li>
+      <li>Sample slice scaffold + walkthrough runbook</li>
+    </ul></div>
+  </div>
+  <div class="callout gate"><span class="ttl">What I need from you to start Phase 2</span><p>Confirm (or correct) the architecture in this handbook, and answer the multiple-choice questions in the Appendix — particularly runtime target (ECS vs EKS), primary CI (Harness vs Jenkins), primary MQ, and the "Spectrum" clarification.</p></div>
+</section>
+
+<!-- ===================== APPENDIX ===================== -->
+<section class="chapter" id="appx">
+  <div class="chapter-head"><span class="chapter-num">A</span><div><div class="kicker">Review</div><h2>Appendix — Self-check, Open Questions, Glossary, Sources</h2></div></div>
+
+  <h3>A.1 Self-check (test your understanding)</h3>
+  <ol>
+    <li>Why are there no human gates between Stages 4 and 6, and what replaces them?</li>
+    <li>Why must prompt files no longer be the home for reusable workflows in VS Code?</li>
+    <li>Why does Veracode run via CLI/CI while SonarQube can also run via MCP?</li>
+    <li>What stops an agent from "grading its own homework" by writing weak tests?</li>
+    <li>Why should the security reviewer use a different model family from the code author?</li>
+    <li>Name the five load-bearing principles and one concrete file that implements each.</li>
+  </ol>
+  <p class="small">Answers: (1) deterministic verification + iteration caps — two-way doors; (2) Local harness deprecated Feb 2027, prompt files &amp; handoffs Local-only → skills; (3) no official Veracode MCP; (4) humans approved AC (G1) and contracts (G2) + test-integrity CI check; (5) uncorrelated blind spots; (6) e.g. instructions, spec.md, verify.sh, agent tools:, decisions.md/ADRs.</p>
+
+  <h3>A.2 Open questions for Vikas (multiple choice)</h3>
+  <div class="mcq"><b>Q1. Primary AWS runtime for the POC?</b><ol><li>ECS on Fargate (simplest; recommended for POC)</li><li>EKS with Helm (if firm standard)</li><li>EC2 / ASG</li><li>Build both ECS and Helm artifacts</li></ol></div>
+  <div class="mcq"><b>Q2. Primary CI/CD for the POC pipeline?</b><ol><li>Harness</li><li>Jenkins</li><li>Both (Harness primary, Jenkinsfile secondary)</li></ol></div>
+  <div class="mcq"><b>Q3. Primary message broker?</b><ol><li>Kafka / Amazon MSK</li><li>RabbitMQ or ActiveMQ (Amazon MQ)</li><li>SQS/SNS</li><li>IBM MQ / other firm standard</li></ol></div>
+  <div class="mcq"><b>Q4. "Spectrum development" in your request meant…</b><ol><li>Spec-Driven Development (GitHub Spec Kit) — as assumed</li><li>An internal/vendor framework named Spectrum (please share link)</li><li>Something else</li></ol></div>
+  <div class="mcq"><b>Q5. How should skills be consumed?</b><ol><li>Vendored &amp; pinned in repo (recommended for regulated)</li><li>Installed as Copilot plugins (auto-update)</li><li>Mix: plugins for exploration, vendored for the POC repo</li></ol></div>
+  <div class="mcq"><b>Q6. Where may agents run autonomously?</b><ol><li>Local VS Code only</li><li>Local + Copilot cloud agent</li><li>Local + cloud agent + Squad/Ralph watch on a sandbox runner</li></ol></div>
+  <div class="mcq"><b>Q7. Can the POC use the Atlassian Rovo MCP (OAuth) in your tenant?</b><ol><li>Yes</li><li>Needs admin approval — plan for REST fallback first</li><li>Not sure</li></ol></div>
+  <div class="mcq"><b>Q8. Sample vertical slice?</b><ol><li>Trade Allocation Exception Monitor (proposed)</li><li>Client onboarding / KYC status tracker</li><li>Portfolio holdings &amp; exposure dashboard</li><li>My own feature (describe)</li></ol></div>
+
+  <h3>A.3 Glossary</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>ADLC</td><td>Agentic Development Lifecycle — SDLC where agents execute most stages under human gates and deterministic verification.</td></tr>
+    <tr><td>MCP</td><td>Model Context Protocol — open standard for connecting agents to tools/data servers.</td></tr>
+    <tr><td>Harness (VS Code)</td><td>The agent runtime behind a chat session (Copilot harness; Local harness deprecated Feb 2027). Not to be confused with Harness CI/CD.</td></tr>
+    <tr><td>Skill</td><td>Folder with <code>SKILL.md</code> + resources, loaded on demand; open standard (agentskills.io).</td></tr>
+    <tr><td>RPI</td><td>HVE Core's Research → Plan → Implement → Review workflow.</td></tr>
+    <tr><td>Ralph loop</td><td>Repeated fresh-context agent runs, one item per loop, until a stop condition.</td></tr>
+    <tr><td>Tracer bullet</td><td>Thin end-to-end slice through all layers, used to de-risk early.</td></tr>
+    <tr><td>ADR</td><td>Architecture Decision Record — context, decision, consequences.</td></tr>
+    <tr><td>MNPI</td><td>Material non-public information — must never enter prompts or tickets.</td></tr>
+    <tr><td>Outbox pattern</td><td>Write DB change and outgoing event in one transaction; relay publishes the event.</td></tr>
+    <tr><td>SBOM</td><td>Software Bill of Materials (CycloneDX/SPDX).</td></tr>
+  </table></div>
+
+  <h3>A.4 Sources (verified 26 Nov 2026)</h3>
+  <ul class="src">
+    <li>Squad — https://github.com/bradygaster/squad (fork of github/squad); docs https://bradygaster.github.io/squad/</li>
+    <li>HVE Core — https://github.com/microsoft/hve-core ; RPI: docs/rpi/README.md ; https://microsoft.github.io/hve-core/</li>
+    <li>GitHub Spec Kit — https://github.com/github/spec-kit ; https://github.github.io/spec-kit/</li>
+    <li>pstack — https://github.com/cursor/plugins/tree/main/pstack ; mirror https://github.com/backnotprop/pstack</li>
+    <li>Matt Pocock skills — https://github.com/mattpocock/skills ; Ralph thread https://threadreaderapp.com/thread/2007924876548637089.html</li>
+    <li>Geoffrey Huntley, "Ralph Wiggum as a software engineer" — https://ghuntley.com/ralph/</li>
+    <li>VS Code customization — https://code.visualstudio.com/docs/copilot/customization/overview ; custom-agents ; agent-skills ; prompt-files</li>
+    <li>GitHub Copilot supported models — https://docs.github.com/en/copilot/reference/ai-models/supported-models ; MAI Code 2 changelog https://github.blog/changelog/2026-11-17-mai-code-2-and-mai-code-2-flash-in-github-copilot/</li>
+    <li>Atlassian Rovo MCP — https://developer.atlassian.com/cloud/rovo-mcp/ ; https://github.com/atlassian/atlassian-mcp-server</li>
+    <li>GitHub MCP server — https://github.com/github/github-mcp-server (docs/remote-server.md)</li>
+    <li>Figma MCP — https://developers.figma.com/docs/figma-mcp-server/</li>
+    <li>Storybook MCP — https://storybook.js.org/docs/ai/mcp/overview</li>
+    <li>SonarQube MCP — https://github.com/SonarSource/sonarqube-mcp-server ; https://docs.sonarsource.com/sonarqube-mcp-server/</li>
+    <li>Veracode CLI — https://docs.veracode.com/r/CLI_exit_codes ; https://docs.veracode.com/r/compilation_packaging</li>
+  </ul>
+
+  <div class="foot">Learner Pack · Topic 01 — Enterprise Agentic Development Lifecycle (ADLC) · Phase 1 handbook · Prepared 26 Nov 2026 for Vikas G.<br>
+  Related future topics will link back here (e.g. 02 – MCP Security for Regulated Firms, 03 – Spec-Driven Development Deep Dive, 04 – Agent Evaluation &amp; Model Routing). Tool and model facts change quickly — re-verify before production decisions.</div>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADLC Runbook: VS Code + GitHub Copilot Cheat Sheet</title>
+<style>
+:root{
+  --navy:#16233a; --navy-2:#24385a; --slate:#475569; --ink:#1e293b; --muted:#64748b;
+  --line:#d6dde8; --paper:#fff; --bg:#f4f6fa; --tint:#eef2f8;
+  --amber:#a16207; --amber-2:#d4a017; --amber-bg:#fdf6e1; --amber-line:#e9cf86;
+  --teal:#0f766e; --teal-bg:#e5f4f1; --teal-line:#99d4ca;
+  --emerald:#047857; --emerald-bg:#e7f5ee; --emerald-line:#9fd8bd;
+  --rose:#9f1239; --rose-bg:#fcecef; --rose-line:#efb2c0;
+  --violet:#5b3fa8; --violet-bg:#f0ecfa; --violet-line:#c9bcef;
+  --sky:#1d5fa8; --sky-bg:#e8f0fb; --sky-line:#b5cdee;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Segoe UI","Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+.page{max-width:1080px;margin:0 auto;background:var(--paper);padding:28px 36px 40px;box-shadow:0 1px 6px rgba(22,35,58,.08)}
+header.hero{background:var(--navy);color:#fff;border-radius:10px;padding:20px 24px;margin-bottom:18px;border-bottom:5px solid var(--amber-2)}
+header.hero .kicker{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--amber-2)}
+header.hero h1{font:700 28px/1.15 var(--serif);margin:6px 0 4px}
+header.hero p{margin:0;color:#d6dde8}
+h2{font:700 19px/1.2 var(--serif);color:var(--navy);margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+h2 .n{display:inline-block;background:var(--navy);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;font:700 13px/24px var(--sans);margin-right:8px;vertical-align:2px}
+h3{font:700 14px/1.2 var(--sans);margin:10px 0 6px;color:var(--navy-2)}
+code,kbd{font:12px var(--mono);background:var(--tint);padding:1px 5px;border-radius:4px}
+pre{font:12px/1.45 var(--mono);background:#0f1a2c;color:#e5ecf6;padding:10px 12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:12.5px}
+th{background:var(--navy-2);color:#fff;text-align:left;padding:6px 8px;font-weight:600}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fafbfd}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+.card.amber{background:var(--amber-bg);border-color:var(--amber-line)}
+.card.teal{background:var(--teal-bg);border-color:var(--teal-line)}
+.card.emerald{background:var(--emerald-bg);border-color:var(--emerald-line)}
+.card.rose{background:var(--rose-bg);border-color:var(--rose-line)}
+.card.violet{background:var(--violet-bg);border-color:var(--violet-line)}
+.card.sky{background:var(--sky-bg);border-color:var(--sky-line)}
+.card h3{margin-top:0}
+.card ul{margin:4px 0 0;padding-left:18px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.st{border-radius:6px;padding:6px 9px;font:600 12px/1.2 var(--sans);border:1px solid}
+.st.h{background:var(--sky-bg);border-color:var(--sky-line);color:var(--sky)}
+.st.a{background:var(--teal-bg);border-color:var(--teal-line);color:var(--teal)}
+.st.g{background:var(--amber-bg);border-color:var(--amber-2);color:var(--amber)}
+.st.s{background:var(--rose-bg);border-color:var(--rose-line);color:var(--rose)}
+.arr{color:var(--muted);font-weight:700}
+.pill{display:inline-block;font:600 10.5px/1 var(--sans);padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--tint);color:var(--slate);margin:1px 2px 1px 0}
+.pill.ro{background:var(--rose-bg);border-color:var(--rose-line);color:var(--rose)}
+.pill.w{background:var(--emerald-bg);border-color:var(--emerald-line);color:var(--emerald)}
+.legend{font-size:11.5px;color:var(--muted)}
+.callout{border-left:5px solid var(--amber-2);background:var(--amber-bg);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.callout.teal{border-color:var(--teal);background:var(--teal-bg)}
+.callout.rose{border-color:var(--rose);background:var(--rose-bg)}
+footer{margin-top:24px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.check li{list-style:none;margin-left:-18px}
+.check li::before{content:"☐ ";color:var(--navy)}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.page{padding:16px}}
+@media print{
+  @page{size:Letter;margin:12mm}
+  body{background:#fff;font-size:11.5px}
+  .page{box-shadow:none;max-width:none;padding:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2{break-after:avoid}
+  table,.card,pre,.callout{break-inside:avoid}
+  .pb{break-before:page}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <div class="kicker">Learner Pack · Topic 01 · Phase 2 · Runbook</div>
+  <h1>ADLC Runbook: VS Code + GitHub Copilot</h1>
+  <p>A printable cheat sheet for the <b>adlc-copilot-starter-kit</b>: the commands to type, which agent does what, what each gate requires, and what to do when something breaks.</p>
+</header>
+
+<h2><span class="n">1</span>The lifecycle on one line</h2>
+<div class="flow">
+  <span class="st h">Requirement</span><span class="arr">→</span>
+  <span class="st a">1 Spec + Jira</span><span class="arr">→</span>
+  <span class="st g">GATE 1</span><span class="arr">→</span>
+  <span class="st a">2 Architecture</span><span class="arr">→</span>
+  <span class="st a">3 UX → Design System</span><span class="arr">→</span>
+  <span class="st g">GATE 2</span><span class="arr">→</span>
+  <span class="st a">4 Build (TDD)</span><span class="arr">⇄</span>
+  <span class="st a">5 Verify</span><span class="arr">⇄</span>
+  <span class="st s">6 Security</span><span class="arr">→</span>
+  <span class="st a">7 Package + Preview</span><span class="arr">→</span>
+  <span class="st g">GATE 3</span><span class="arr">→</span>
+  <span class="st h">Prod (CI only)</span><span class="arr">→</span>
+  <span class="st a">8 Learn</span>
+</div>
+<p class="legend"><b>Blue</b> = human/business · <b>Teal</b> = agents · <b>Rose</b> = read-only security · <b>Amber</b> = human gate. Stages 4–6 loop at most <b>8 iterations per story</b>, then escalate.</p>
+<div class="callout"><b>The four rules of thumb.</b> ① Humans decide <i>what</i> and <i>whether</i>; agents do the <i>how</i>. ② "Done" means <code>./scripts/verify.sh</code> is green, on a laptop and in CI alike. ③ The repo is the memory: spec, ADRs, decisions and progress files, not the chat. ④ Least privilege: no <code>--yolo</code>, no prod credentials, synthetic data only.</div>
+
+<h2><span class="n">2</span>Slash commands (skills): what to type, in order</h2>
+<table>
+<tr><th>#</th><th>Type in Copilot Chat</th><th>Stage</th><th>Run by</th><th>Produces</th><th>Lineage</th></tr>
+<tr><td>1</td><td><code>/grill-me</code></td><td>1</td><td>spec-analyst</td><td>MC questions → <code>GLOSSARY.md</code>, <code>open-questions.md</code></td><td>Matt Pocock</td></tr>
+<tr><td>2</td><td><code>/to-spec</code></td><td>1</td><td>spec-analyst</td><td><code>spec.md</code> (AC-n), <code>prd.json</code>, draft spec PR</td><td>Matt Pocock + Spec Kit</td></tr>
+<tr><td>3</td><td><code>/to-tickets</code></td><td>1</td><td>spec-analyst</td><td>Jira Epic/Stories/links, <code>gate1.md</code></td><td>Matt Pocock</td></tr>
+<tr><td>4</td><td><code>/architecture-review</code></td><td>2</td><td>enterprise-architect</td><td>ADRs, OpenAPI/AsyncAPI, data model, threat model, <code>plan.md</code></td><td>pstack architect/arena + HVE RPI</td></tr>
+<tr><td>5</td><td><code>/ux-from-design &lt;figma|image&gt;</code></td><td>3</td><td>ux-mui-engineer</td><td>Design-system mapping, token list, story plan</td><td>Figma + Storybook MCP</td></tr>
+<tr><td>6</td><td><code>/implement-spec</code></td><td>4</td><td>engineers (parallel)</td><td>Small green commits, <code>progress.txt</code></td><td>HVE RPI + Ralph loop</td></tr>
+<tr><td>7</td><td><code>/tdd-verify</code></td><td>5</td><td>qa-verification-engineer</td><td>Test pyramid, AC→test traceability</td><td>Matt Pocock tdd + pstack prove-it-works</td></tr>
+<tr><td>8</td><td><code>/adversarial-security-review</code></td><td>6</td><td>appsec (other model family)</td><td><code>security.md</code>, Sonar + Veracode evidence, SBOM</td><td>pstack interrogate + blast-radius</td></tr>
+<tr><td>9</td><td><code>/package-and-deploy</code></td><td>7</td><td>devops-release-engineer</td><td>Images, ECS/EKS preview, PR + checklist</td><td>—</td></tr>
+</table>
+<p class="legend">Start any feature with: <code>@squad-orchestrator Start feature "&lt;slug&gt;": &lt;requirement&gt;</code>. Ask the orchestrator <i>"status"</i> at any time.</p>
+
+<h2><span class="n">3</span>Agent roster and permissions</h2>
+<table>
+<tr><th>Agent</th><th>Stages</th><th>Tools (allow-list)</th><th>Can write</th><th>Never</th></tr>
+<tr><td><b>squad-orchestrator</b></td><td>all</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill">agent</span><span class="pill">todo</span><span class="pill w">edit</span><span class="pill">execute</span><span class="pill">atlassian/*</span><span class="pill">github/*</span></td><td><code>.squad/</code>, <code>progress.txt</code>, <code>prd.json</code>, gates</td><td>Pass a gate itself; write product code</td></tr>
+<tr><td><b>spec-analyst</b></td><td>1</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">atlassian/*</span><span class="pill">execute</span></td><td><code>specs/</code>, glossary</td><td>Transition Jira status; paste real data</td></tr>
+<tr><td><b>enterprise-architect</b></td><td>2</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">web</span><span class="pill">execute</span></td><td><code>docs/adlc/adr/</code>, <code>contracts/</code>, plan</td><td>Pick a design without trade-off table</td></tr>
+<tr><td><b>ux-mui-engineer</b></td><td>3–4</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span><span class="pill">figma/*</span><span class="pill">storybook/*</span></td><td><code>apps/web/</code></td><td>Raw MUI / hex / px when DS has it</td></tr>
+<tr><td><b>backend-java-engineer</b></td><td>4</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td><code>services/java/</code></td><td>Change contracts; weaken tests</td></tr>
+<tr><td><b>backend-python-engineer</b></td><td>4</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td><code>services/python/</code></td><td>Change contracts; weaken tests</td></tr>
+<tr><td><b>data-platform-engineer</b></td><td>2, 4–5</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td><code>data/</code>, <code>services/**/migrations/</code></td><td>Deploy beyond Databricks <code>dev</code></td></tr>
+<tr><td><b>qa-verification-engineer</b></td><td>5</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td>tests, <code>docs/adlc/evidence/</code></td><td>Delete/skip tests without human tag</td></tr>
+<tr><td><b>appsec-compliance-reviewer</b></td><td>2, 6</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill">sonarqube/*</span><span class="pill">execute</span> <span class="pill ro">NO edit</span></td><td>none itself; orchestrator files its report to <code>docs/adlc/evidence/**/security.md</code></td><td>Fix code; add suppressions</td></tr>
+<tr><td><b>devops-release-engineer</b></td><td>7</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span><span class="pill">github/*</span></td><td><code>deploy/</code>, <code>ci/</code></td><td>Hold prod credentials; deploy prod</td></tr>
+</table>
+
+<h2 class="pb"><span class="n">4</span>The three human gates</h2>
+<div class="grid3">
+  <div class="card amber"><h3>🟨 GATE 1: Spec &amp; Jira</h3>
+    <b>Who:</b> business user + PO + tech lead<br><b>Evidence:</b> <code>specs/&lt;f&gt;/gate1.md</code>
+    <ul class="check"><li>Every AC is testable (Given/When/Then)</li><li>Glossary agreed; no open blockers</li><li>Epic/Stories in Jira, linked to spec</li><li>Data classification = synthetic</li><li>Out-of-scope written down</li></ul>
+    <b>Pass:</b> PO moves Epic → <i>Ready for Architecture</i></div>
+  <div class="card amber"><h3>🟨 GATE 2: Architecture &amp; UX</h3>
+    <b>Who:</b> architect + security/data lead + UX lead<br><b>Evidence:</b> <code>gate2.md</code>
+    <ul class="check"><li>ADRs with ≥2 options + trade-offs</li><li>Contracts lint clean (Spectral)</li><li>Threat model: every High has a control</li><li>UX mapping uses DS components/tokens</li><li>Runtime (ECS/EKS) + messaging chosen</li></ul>
+    <b>Pass:</b> Epic → <i>Ready for Build</i></div>
+  <div class="card amber"><h3>🟨 GATE 3: PR merge &amp; release</h3>
+    <b>Who:</b> senior engineer + security/compliance<br><b>Evidence:</b> PR checklist + CI
+    <ul class="check"><li><code>verify.sh --mode=ci</code> green</li><li>Sonar gate OK · Veracode PASS</li><li>Cross-family security review attached</li><li>SBOM + signed images; preview smoke green</li><li>Rollback plan; CODEOWNERS approved</li></ul>
+    <b>Pass:</b> merge → CI approval stage → prod canary</div>
+</div>
+
+<h2><span class="n">5</span>The bounded build loop (Stages 4–6)</h2>
+<div class="grid2">
+<pre>for story in plan.md (dependency order):
+  for i in 1..8:                       # ADLC_MAX_ITERATIONS
+    write failing test for next AC  →  implement minimum
+    ./scripts/verify.sh --fast --only=&lt;component&gt;
+    green? → commit "&lt;KEY&gt;: … (AC-n)"  + Model: trailer
+           → append progress.txt; next AC
+    red?   → read reports/verify-summary.md; fix root cause
+  still red after 8 → ESCALATE (orchestrator → human)
+then: /tdd-verify → /adversarial-security-review (other family)</pre>
+<div>
+<div class="card teal"><h3>Progress line format</h3><code>2026-11-26T14:05Z | ADLC-103 | AC-2 | java | green | 3/8 | Model: claude-sonnet-5.5</code></div>
+<div class="card rose" style="margin-top:10px"><h3>Escalate immediately (do not loop)</h3><ul><li>Spec ambiguity or contract change needed</li><li>Any security finding rated High/Critical</li><li>Test needs deleting/weakening</li><li>Anything touching prod, real data, or secrets</li></ul></div>
+</div>
+</div>
+
+<h2><span class="n">6</span>Everyday commands</h2>
+<div class="grid2">
+<pre># setup &amp; health
+./scripts/bootstrap-adlc.sh            # first time
+./scripts/bootstrap-adlc.sh --check    # validate config only
+./scripts/verify.sh --mode=local       # full local DoD
+./scripts/verify.sh --fast --only=java # inner loop
+./scripts/verify.sh --mode=ci --with-veracode
+
+# integrations: CLI fallback (ADLC_INTEGRATION_MODE=cli)
+./scripts/cli-fallbacks/jira-sync.sh get ADLC-101
+./scripts/cli-fallbacks/jira-sync.sh --dry-run create-story ADLC-100 "Title" story.md
+./scripts/cli-fallbacks/sonarqube-gate.sh --status
+./scripts/cli-fallbacks/veracode-scan.sh static</pre>
+<pre># containers &amp; deploy (non-prod)
+docker build -f deploy/docker/Dockerfile.java -t svc:dev services/java
+helm lint deploy/eks &amp;&amp; helm template t deploy/eks
+cfn-lint deploy/ecs/service-fargate.template.yaml
+envsubst &lt; deploy/ecs/task-definition.template.json
+
+# frameworks (optional)
+squad status                     # Squad team state
+specify check                    # Spec Kit CLI
+gh pr create --draft --fill      # PR (template auto-applied)
+
+# VS Code palette
+Chat: Open Customizations · MCP: List Servers
+Chat: Open Chat Debug view</pre>
+</div>
+
+<h2><span class="n">7</span>Integration map: MCP first, CLI/CI fallback</h2>
+<table>
+<tr><th>System</th><th>MCP server (.vscode/mcp.json)</th><th>Fallback</th><th>Safety setting</th></tr>
+<tr><td>Jira</td><td><code>atlassian</code> · mcp.atlassian.com/v2/mcp</td><td><code>jira-sync.sh</code></td><td>OAuth as you; transitions refused</td></tr>
+<tr><td>GitHub</td><td><code>github</code> · api.githubcopilot.com/mcp/</td><td><code>gh</code></td><td><code>X-MCP-Readonly: true</code>, limited toolsets</td></tr>
+<tr><td>Figma</td><td><code>figma</code> · mcp.figma.com/mcp</td><td>PNG + Dev Mode export</td><td>Read-only design context</td></tr>
+<tr><td>Storybook</td><td><code>storybook</code> · localhost:6006/mcp</td><td>Read stories</td><td>Local only</td></tr>
+<tr><td>SonarQube</td><td><code>sonarqube</code> · Docker stdio</td><td><code>sonarqube-gate.sh</code></td><td>Pinned image; token in .env.local</td></tr>
+<tr><td>Veracode</td><td>none (no official MCP)</td><td><code>veracode-scan.sh</code></td><td>Exit 3 = policy fail; no agent mitigations</td></tr>
+</table>
+
+<h2 class="pb"><span class="n">8</span>Troubleshooting</h2>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>Skill missing from <code>/</code> menu</td><td><code>name</code> ≠ folder, bad frontmatter</td><td><code>bootstrap-adlc.sh --check</code>; reload window</td></tr>
+<tr><td>Agent ignores a rule</td><td>Instruction not loaded (<code>applyTo</code> mismatch)</td><td>Chat Debug view → loaded instructions; fix glob</td></tr>
+<tr><td>Agent says tool unavailable</td><td>Not in its <code>tools:</code> list (by design) or MCP server stopped</td><td>Route to the right agent; MCP: List Servers → Start</td></tr>
+<tr><td>MCP OAuth loop / 403</td><td>Admin hasn't approved app; proxy strips auth</td><td>Ask Atlassian/Figma admin; add hosts to egress list (SETUP §8)</td></tr>
+<tr><td>SonarQube MCP won't start</td><td>Docker not running / proxy / unpinned tag</td><td><code>docker info</code>; pass <code>-e HTTPS_PROXY</code>; pin tag</td></tr>
+<tr><td><code>verify.sh</code> all SKIP</td><td>Components not present yet</td><td>Expected on empty repo; see detection paths in README</td></tr>
+<tr><td>Test-integrity guard fails</td><td>Tests removed/skipped in diff</td><td>Restore tests or human adds <code>TEST-CHANGE-APPROVED: KEY</code></td></tr>
+<tr><td>Veracode exit 3</td><td>Policy failed</td><td>Read <code>reports/veracode/*.json</code>; fix; never suppress</td></tr>
+<tr><td>Veracode SCA errors</td><td>Tenant uses SCA agent licence</td><td>Switch <code>sca</code> mode to <code>srcclr</code> (SETUP §7)</td></tr>
+<tr><td>npm 401 on design system</td><td>Missing <code>NPM_TOKEN</code> / <code>.npmrc</code> scope</td><td>SETUP §9; Docker: <code>--secret id=npmrc</code></td></tr>
+<tr><td>Loop hits 8 iterations</td><td>Spec gap or wrong design</td><td>Stop; orchestrator writes escalation; human decides</td></tr>
+<tr><td>Same model wrote &amp; reviewed</td><td>Model picker unchanged</td><td>Re-run review with other family; record both</td></tr>
+</table>
+
+<h2><span class="n">9</span>Where things live</h2>
+<div class="grid3">
+  <div class="card sky"><h3>Rules</h3><ul><li><code>.github/copilot-instructions.md</code></li><li><code>.github/instructions/</code> (7)</li><li><code>.specify/memory/constitution.md</code></li></ul></div>
+  <div class="card violet"><h3>Workers</h3><ul><li><code>.github/agents/</code> (10)</li><li><code>.github/skills/</code> (9)</li><li><code>.squad/</code> config, charter, decisions</li></ul></div>
+  <div class="card emerald"><h3>Evidence</h3><ul><li><code>specs/&lt;feature&gt;/</code> spec, plan, gates, progress</li><li><code>docs/adlc/adr/</code> ADRs · <code>docs/adlc/evidence/</code></li><li><code>reports/</code> verify, sonar, veracode, SBOM</li></ul></div>
+</div>
+
+<footer>ADLC Copilot Starter Kit v1.0.0 · Runbook · 26 Nov 2026 · Companion to the <i>Enterprise ADLC Handbook</i> (Learner Pack, Topic 01). Synthetic data only. Tool names and endpoints were verified against vendor docs in Nov 2026; re-check before production rollout.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADLC Runbook v2: Two-Plane Edition (VS Code + GitHub Copilot on GHE.com)</title>
+<style>
+:root{
+  --navy:#16233a; --navy-2:#24385a; --slate:#475569; --ink:#1e293b; --muted:#64748b;
+  --line:#d6dde8; --paper:#fff; --bg:#f4f6fa; --tint:#eef2f8;
+  --amber:#a16207; --amber-2:#d4a017; --amber-bg:#fdf6e1; --amber-line:#e9cf86;
+  --teal:#0f766e; --teal-bg:#e5f4f1; --teal-line:#99d4ca;
+  --emerald:#047857; --emerald-bg:#e7f5ee; --emerald-line:#9fd8bd;
+  --rose:#9f1239; --rose-bg:#fcecef; --rose-line:#efb2c0;
+  --violet:#5b3fa8; --violet-bg:#f0ecfa; --violet-line:#c9bcef;
+  --sky:#1d5fa8; --sky-bg:#e8f0fb; --sky-line:#b5cdee;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:"Segoe UI","Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;
+  --mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+.page{max-width:1080px;margin:0 auto;background:var(--paper);padding:28px 36px 40px;box-shadow:0 1px 6px rgba(22,35,58,.08)}
+header.hero{background:var(--navy);color:#fff;border-radius:10px;padding:20px 24px;margin-bottom:18px;border-bottom:5px solid var(--amber-2)}
+header.hero .kicker{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--amber-2)}
+header.hero h1{font:700 28px/1.15 var(--serif);margin:6px 0 4px}
+header.hero p{margin:0;color:#d6dde8}
+h2{font:700 19px/1.2 var(--serif);color:var(--navy);margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+h2 .n{display:inline-block;background:var(--navy);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;font:700 13px/24px var(--sans);margin-right:8px;vertical-align:2px}
+h3{font:700 14px/1.2 var(--sans);margin:10px 0 6px;color:var(--navy-2)}
+code,kbd{font:12px var(--mono);background:var(--tint);padding:1px 5px;border-radius:4px}
+pre{font:12px/1.45 var(--mono);background:#0f1a2c;color:#e5ecf6;padding:10px 12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:12.5px}
+th{background:var(--navy-2);color:#fff;text-align:left;padding:6px 8px;font-weight:600}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#fafbfd}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+.card.amber{background:var(--amber-bg);border-color:var(--amber-line)}
+.card.teal{background:var(--teal-bg);border-color:var(--teal-line)}
+.card.emerald{background:var(--emerald-bg);border-color:var(--emerald-line)}
+.card.rose{background:var(--rose-bg);border-color:var(--rose-line)}
+.card.violet{background:var(--violet-bg);border-color:var(--violet-line)}
+.card.sky{background:var(--sky-bg);border-color:var(--sky-line)}
+.card h3{margin-top:0}
+.card ul{margin:4px 0 0;padding-left:18px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.st{border-radius:6px;padding:6px 9px;font:600 12px/1.2 var(--sans);border:1px solid}
+.st.h{background:var(--sky-bg);border-color:var(--sky-line);color:var(--sky)}
+.st.a{background:var(--teal-bg);border-color:var(--teal-line);color:var(--teal)}
+.st.g{background:var(--amber-bg);border-color:var(--amber-2);color:var(--amber)}
+.st.s{background:var(--rose-bg);border-color:var(--rose-line);color:var(--rose)}
+.arr{color:var(--muted);font-weight:700}
+.pill{display:inline-block;font:600 10.5px/1 var(--sans);padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--tint);color:var(--slate);margin:1px 2px 1px 0}
+.pill.ro{background:var(--rose-bg);border-color:var(--rose-line);color:var(--rose)}
+.pill.w{background:var(--emerald-bg);border-color:var(--emerald-line);color:var(--emerald)}
+.legend{font-size:11.5px;color:var(--muted)}
+.callout{border-left:5px solid var(--amber-2);background:var(--amber-bg);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.callout.teal{border-color:var(--teal);background:var(--teal-bg)}
+.callout.rose{border-color:var(--rose);background:var(--rose-bg)}
+footer{margin-top:24px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.check li{list-style:none;margin-left:-18px}
+.check li::before{content:"☐ ";color:var(--navy)}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.page{padding:16px}}
+@media print{
+  @page{size:Letter;margin:12mm}
+  body{background:#fff;font-size:11.5px}
+  .page{box-shadow:none;max-width:none;padding:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h2{break-after:avoid}
+  table,.card,pre,.callout{break-inside:avoid}
+  .pb{break-before:page}
+  a{color:inherit;text-decoration:none}
+}
+.diagram{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fbfcfe;margin:8px 0}
+.diagram svg{width:100%;height:auto;display:block}
+.lane td:first-child{white-space:nowrap;font-weight:600}
+.ok{color:var(--emerald);font-weight:700}.no{color:var(--rose);font-weight:700}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <div class="kicker">Learner Pack · Topic 01 · Phase 2 v2 · Runbook</div>
+  <h1>ADLC Runbook: Two-Plane Edition</h1>
+  <p>VS Code + GitHub Copilot on GHE.com · Plane 2 in a local sandbox · Harness/Jenkins as CI · GitHub Actions not required. Print this (Letter, 2–3 pages) and keep it next to the keyboard.</p>
+</header>
+
+<h2><span class="n">1</span>The picture: two planes, one contract</h2>
+<div class="diagram">
+<svg viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t1 d1">
+  <title id="t1">Two-plane ADLC architecture</title>
+  <desc id="d1">Plane 1 is interactive work in VS Code ending in Gates 1 and 2. check-handoff.sh connects it to Plane 2, an autonomous sandbox loop. safe-output-pr.sh on the host opens a draft PR. Harness or Jenkins posts four required statuses and runs Gate 3 and prod.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <rect x="10" y="20" width="420" height="230" rx="12" fill="#e8f0fb" stroke="#b5cdee" stroke-width="2"/>
+  <text x="26" y="46" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#1d5fa8">PLANE 1 · interactive (VS Code + Copilot)</text>
+  <text x="26" y="66" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" fill="#475569">adlc-orchestrator + 9 subagents · humans steer every step</text>
+  <rect x="26" y="80" width="120" height="34" rx="6" fill="#fff" stroke="#b5cdee"/><text x="86" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#16233a">/grill-me · /to-spec</text>
+  <rect x="160" y="80" width="100" height="34" rx="6" fill="#fff" stroke="#b5cdee"/><text x="210" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#16233a">/to-tickets</text>
+  <rect x="274" y="80" width="140" height="34" rx="6" fill="#fdf6e1" stroke="#d4a017" stroke-width="2"/><text x="344" y="102" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#a16207">GATE 1 · spec + Jira</text>
+  <rect x="26" y="130" width="160" height="34" rx="6" fill="#fff" stroke="#b5cdee"/><text x="106" y="152" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#16233a">/architecture-review</text>
+  <rect x="200" y="130" width="120" height="34" rx="6" fill="#fff" stroke="#b5cdee"/><text x="260" y="152" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" fill="#16233a">/ux-from-design</text>
+  <rect x="274" y="180" width="140" height="34" rx="6" fill="#fdf6e1" stroke="#d4a017" stroke-width="2"/><text x="344" y="202" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#a16207">GATE 2 · design</text>
+  <text x="26" y="200" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">ADRs · contracts · threat model</text>
+  <text x="26" y="216" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">UX mapping · plan · prd.json</text>
+  <text x="26" y="238" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">Gate files merged on main = approval</text>
+  <line x1="146" y1="97" x2="158" y2="97" stroke="#475569" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="260" y1="97" x2="272" y2="97" stroke="#475569" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="186" y1="147" x2="198" y2="147" stroke="#475569" stroke-width="1.5" marker-end="url(#ah)"/>
+  <line x1="320" y1="147" x2="344" y2="178" stroke="#475569" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <rect x="440" y="110" width="120" height="70" rx="10" fill="#16233a"/>
+  <text x="500" y="138" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">check-handoff.sh</text>
+  <text x="500" y="156" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#d4a017">7 checks · hashed</text>
+  <text x="500" y="171" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#d4a017">manifest</text>
+  <line x1="414" y1="197" x2="438" y2="160" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <line x1="560" y1="145" x2="578" y2="145" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+
+  <rect x="580" y="20" width="410" height="230" rx="12" fill="#e5f4f1" stroke="#99d4ca" stroke-width="2"/>
+  <text x="596" y="46" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#0f766e">PLANE 2 · autonomous, bounded</text>
+  <text x="596" y="66" font-family="Segoe UI,Arial,sans-serif" font-size="11.5" fill="#475569">run-plane2-local.sh · fresh container per iteration</text>
+  <rect x="596" y="82" width="170" height="64" rx="8" fill="#fff" stroke="#99d4ca"/>
+  <text x="681" y="104" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#0f766e">agent edits</text>
+  <text x="681" y="121" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#475569">network none / allow-list</text>
+  <text x="681" y="136" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#475569">protected paths read-only</text>
+  <rect x="804" y="82" width="170" height="64" rx="8" fill="#fff" stroke="#99d4ca"/>
+  <text x="889" y="104" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" fill="#0f766e">verify.sh --fast</text>
+  <text x="889" y="121" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#475569">green → HOST commits</text>
+  <text x="889" y="136" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#475569">Model: trailers</text>
+  <line x1="766" y1="106" x2="802" y2="106" stroke="#475569" stroke-width="1.5" marker-end="url(#ah)"/>
+  <path d="M889,146 C889,176 681,176 681,148" fill="none" stroke="#9f1239" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="785" y="190" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#9f1239">red → retry, fresh context (≤ 8 per story, ≤ 120 min)</text>
+  <text x="596" y="222" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">No GitHub token · no push · no prod credentials</text>
+  <text x="596" y="238" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">Cap reached / ESCALATE.md → BLOCKED report, exit 3</text>
+
+  <rect x="580" y="282" width="410" height="100" rx="12" fill="#fcecef" stroke="#efb2c0" stroke-width="2"/>
+  <text x="596" y="306" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#9f1239">safe-output-pr.sh (host only)</text>
+  <text x="596" y="326" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">protected-path diff · approved models · cross-family review</text>
+  <text x="596" y="342" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">host verify.sh · evidence bundle · push + DRAFT PR on GHE.com</text>
+  <text x="596" y="362" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">any failure → nothing is pushed</text>
+  <line x1="785" y1="250" x2="785" y2="280" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+
+  <rect x="10" y="282" width="420" height="100" rx="12" fill="#f0ecfa" stroke="#c9bcef" stroke-width="2"/>
+  <text x="26" y="306" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#5b3fa8">Harness / Jenkins (primary CI/CD)</text>
+  <text x="26" y="326" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">statuses: adlc/handoff · adlc/verify · adlc/security · adlc/evidence</text>
+  <text x="26" y="342" font-family="Segoe UI,Arial,sans-serif" font-size="11" fill="#475569">Sonar · Veracode · evidence → S3 Object Lock · ECS/EKS preview</text>
+  <text x="26" y="362" font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="700" fill="#a16207">GATE 3 (CODEOWNERS + release approval) → prod canary</text>
+  <line x1="578" y1="332" x2="434" y2="332" stroke="#475569" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="506" y="324" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#475569">PR webhook</text>
+</svg>
+</div>
+<div class="callout"><b>Professor's rule of thumb:</b> humans decide <i>what</i> and <i>whether</i>. Agents do the <i>how</i>. Deterministic scripts decide <i>whether it's true</i>. The repo and the WORM evidence bundle remember <i>everything</i>.</div>
+
+<h2><span class="n">2</span>Who does what: the agent roster</h2>
+<table>
+<tr><th>Agent</th><th>Plane · stages</th><th>Tier</th><th>Tools (allow-list)</th><th>Writes</th></tr>
+<tr><td><code>adlc-orchestrator</code></td><td>1 · all (coordinates)</td><td>premium</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill">agent</span><span class="pill">todo</span><span class="pill w">edit</span><span class="pill">execute</span><span class="pill">atlassian/*</span><span class="pill">github/*</span></td><td>progress, prd flags, gate drafts</td></tr>
+<tr><td><code>spec-analyst</code></td><td>1 · 1</td><td>premium</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span><span class="pill">atlassian/*</span></td><td><code>specs/**</code>, glossary, gates</td></tr>
+<tr><td><code>enterprise-architect</code></td><td>1 · 2</td><td>premium</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">web</span><span class="pill">execute</span></td><td><code>docs/adr/**</code>, <code>contracts/**</code>, plan</td></tr>
+<tr><td><code>ux-mui-engineer</code></td><td>1+2 · 3–4</td><td>standard</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span><span class="pill">figma/*</span><span class="pill">storybook/*</span></td><td><code>apps/web/**</code>, ux-mapping</td></tr>
+<tr><td><code>backend-java-engineer</code></td><td>2 · 4</td><td>standard</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td><code>services/java/**</code></td></tr>
+<tr><td><code>backend-python-engineer</code></td><td>2 · 4</td><td>standard</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td><code>services/python/**</code></td></tr>
+<tr><td><code>data-platform-engineer</code></td><td>1+2 · 2,4,5</td><td>standard</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td><code>data/**</code>, migrations (Databricks <b>dev</b> only)</td></tr>
+<tr><td><code>qa-verification-engineer</code></td><td>2 · 5</td><td>standard</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span></td><td>tests, evidence</td></tr>
+<tr><td><code>appsec-compliance-reviewer</code></td><td>1+2 · 2,6</td><td>premium, <b>other family</b></td><td><span class="pill">read</span><span class="pill">search</span><span class="pill">execute</span><span class="pill">sonarqube/*</span> <span class="pill ro">no edit</span></td><td>nothing (review is committed by the host)</td></tr>
+<tr><td><code>devops-release-engineer</code></td><td>1+2 · 7</td><td>standard</td><td><span class="pill">read</span><span class="pill">search</span><span class="pill w">edit</span><span class="pill">execute</span><span class="pill">github/*</span></td><td><code>deploy/docker|ecs|eks/**</code>, PR body · <span class="pill ro">no prod creds</span></td></tr>
+</table>
+<p class="legend">Policy source: <code>.github/adlc-config.json</code> (tiers, families, tools, write paths). In Plane 2 the scripts enforce write paths; in Plane 1 tool approvals stay on. <code>ci/**</code> and <code>deploy/sandbox/**</code> change only through a <code>platform/</code> PR.</p>
+
+<h2><span class="n">3</span>Commands</h2>
+<div class="grid2">
+<div class="card sky"><h3>Plane 1 · in Copilot Chat</h3>
+<table>
+<tr><th>Type</th><th>Does</th></tr>
+<tr><td><code>@adlc-orchestrator Start feature "x": …</code></td><td>Creates <code>specs/x/</code> and routes work</td></tr>
+<tr><td><code>/grill-me</code></td><td>Multiple-choice clarification → glossary, open questions</td></tr>
+<tr><td><code>/to-spec</code></td><td><code>spec.md</code> (AC-n), <code>prd.json</code>, draft PR on <code>docs/x-spec</code></td></tr>
+<tr><td><code>/to-tickets</code></td><td>Jira Epic + Stories, gate 1 file</td></tr>
+<tr><td><code>/architecture-review</code></td><td>ADRs, contracts, plan, threat model, gate 2 file</td></tr>
+<tr><td><code>/ux-from-design &lt;Figma&gt;</code></td><td><code>ux-mapping.md</code> on the design system</td></tr>
+<tr><td><code>/adversarial-security-review</code></td><td>Read-only review: <code>Reviewed-Model:</code> + <code>Verdict:</code></td></tr>
+<tr><td><code>/tdd-verify</code> · <code>/package-and-deploy</code></td><td>Test pyramid · deploy files + PR body</td></tr>
+</table></div>
+<div class="card teal"><h3>Host terminal · Plane 2 and checks</h3>
+<pre>./scripts/check-handoff.sh --epic ADLC-100 --feature x
+./scripts/run-plane2-local.sh --epic ADLC-100 --feature x --dry-run
+./scripts/run-plane2-local.sh --epic ADLC-100 --feature x --network=allowlist
+./scripts/safe-output-pr.sh --epic ADLC-100 --feature x \
+   --reviewer-model "GPT-6.2 Sol" --review-file=review.md --dry-run
+./scripts/collect-evidence.sh --epic=ADLC-100 --feature=x
+./scripts/verify.sh --mode=local         # definition of done
+./scripts/selftest-two-plane.sh          # 23 checks, synthetic
+./scripts/bootstrap-adlc.sh --check</pre>
+<p class="legend">Exit codes: 0 ok · 1 check failed · 2 usage · 3 cap reached / escalate (runner).</p></div>
+</div>
+
+<h2 class="pb"><span class="n">4</span>The gates and the handoff checklist</h2>
+<div class="grid3">
+<div class="card amber"><h3>🟨 Gate 1 · Spec + Jira</h3><ul><li>Business user, PO, tech lead</li><li><code>&lt;EPIC&gt;-gate1.md</code>: <code>status: approved</code>, ≥ 2 approvers</li><li>Merged on <code>main</code> via a <code>plane1/</code> PR</li></ul></div>
+<div class="card amber"><h3>🟨 Gate 2 · Design</h3><ul><li>Architect, security/data lead, UX lead</li><li>ADR Accepted · threat model: no OPEN High/Critical · UX mapped</li><li>Jira: <i>Ready for Build</i> + <code>agent-ready</code></li></ul></div>
+<div class="card amber"><h3>🟨 Gate 3 · Release</h3><ul><li>CODEOWNERS approve the PR (senior engineer + security/compliance)</li><li>4 required statuses green; evidence archived</li><li>Harness/Jenkins release approval → prod canary</li></ul></div>
+</div>
+<h3>Handoff checklist (<code>check-handoff.sh</code>; CI runs <code>--strict --jira=live</code>)</h3>
+<ul class="check">
+<li>1 · <code>spec.md</code>, <code>plan.md</code>, <code>prd.json</code>, <code>threat-model.md</code>, <code>ux-mapping.md</code> and both gate files exist</li>
+<li>2 · The spec has ACs and no open clarifications</li>
+<li>3 · Gates 1 and 2 are approved, have ≥ 2 approvers, and are <b>identical to main</b> (a branch can't approve itself)</li>
+<li>4 · An Accepted ADR in <code>docs/adr/</code> cites the Epic</li>
+<li>5 · The threat model has no OPEN High/Critical row</li>
+<li>6 · The UX mapping has nothing unmapped or pending</li>
+<li>7 · Jira Epic is <i>Ready for Build</i> with <code>agent-ready</code></li>
+</ul>
+<p class="legend">The manifest stores the SHA-256 of every input. If an approved input changes later, <code>collect-evidence.sh</code> reports <b>drift</b> and fails.</p>
+
+<h2><span class="n">5</span>Required statuses: Harness/Jenkins → GHE.com branch protection</h2>
+<div class="callout teal"><b>GitHub Actions is NOT required.</b> Harness or Jenkins runs every check and posts commit statuses to the PR head SHA through a narrow token (<i>Commit statuses: write</i>). The <code>main</code> ruleset requires all four, plus CODEOWNERS review, with no force-push and no bypass. <code>ci/github-actions-optional/</code> is inactive reference material, for use only if your org later enables Actions or the Copilot coding agent.</div>
+<table class="lane">
+<tr><th>Lane (branch)</th><th>adlc/handoff</th><th>adlc/verify</th><th>adlc/security</th><th>adlc/evidence</th><th>Then</th></tr>
+<tr><td>plane2 · <code>agent/…</code>, <code>feature/EPIC-x</code></td><td>check-handoff --strict</td><td>verify.sh --mode=ci</td><td>Sonar + Veracode</td><td>bundle → S3 Object Lock</td><td>images → ECS/EKS preview → smoke</td></tr>
+<tr><td>plane1 · <code>plane1/EPIC-x</code>, <code>docs/…</code></td><td>scope: docs/ specs/ contracts/</td><td>✔</td><td>n/a</td><td>n/a</td><td>—</td></tr>
+<tr><td>platform · <code>platform/…</code></td><td>scope: no app code</td><td>✔</td><td>✔</td><td>n/a</td><td>—</td></tr>
+<tr><td>release · <code>main</code></td><td>n/a</td><td>✔</td><td>✔</td><td>n/a</td><td><b>Gate 3</b> → prod canary</td></tr>
+</table>
+<p class="legend">One call per check: <code>./scripts/ci-gate.sh &lt;check&gt; --sha=&lt;sha&gt;</code>. "n/a" still posts <i>success</i> with its reason, so all four can be required on every PR.</p>
+
+<h2><span class="n">6</span>Guardrails you can point at</h2>
+<div class="grid2">
+<div class="card rose"><h3>Enforced by scripts (deterministic)</h3><ul>
+<li>Protected paths: read-only mounts + host diff (<code>.github/ scripts/ ci/ deploy/sandbox/ docs/adr/ gates</code>, approved specs)</li>
+<li>Cross-family review: refused if the reviewer family matches any author family</li>
+<li>Every commit carries <code>Model:</code>; models must be on the residency-approved list</li>
+<li>Test-integrity guard: <code>@Disabled</code>, <code>skip</code>, <code>.only</code>, deleted tests → FAIL</li>
+<li>Caps: 8 iterations per story, 120 minutes; spend cap is advisory</li></ul></div>
+<div class="card emerald"><h3>Enforced by the environment</h3><ul>
+<li>Sandbox: <code>network=none</code> or Squid allow-list; non-root; <code>cap-drop ALL</code></li>
+<li>Only one model-access token is forwarded; <code>GH_TOKEN</code> stays host-only</li>
+<li>No prod credentials on laptops; prod only from the Harness <code>prod</code> environment or the Jenkins prod job</li>
+<li>GitHub MCP read-only; enterprise MCP allow-list; audit log streamed to the SIEM</li>
+<li>Synthetic data only; Jira PII guard</li></ul></div>
+</div>
+
+<h2><span class="n">7</span>Troubleshooting</h2>
+<table>
+<tr><th>Symptom</th><th>Cause → fix</th></tr>
+<tr><td>Copilot signs in to github.com</td><td>Set <code>github-enterprise.uris</code> + <code>authProvider: github-enterprise</code>; sign in again with <b>Continue with GHE.com</b></td></tr>
+<tr><td>GitHub MCP won't start</td><td>Not on the enterprise MCP allow-list, or <code>YOUR-TENANT</code> is still in <code>mcp.json</code> → <code>bootstrap --apply-ghe-host</code></td></tr>
+<tr><td><code>gate2 file differs from main</code></td><td>Approvals must be merged on <code>main</code> first (a <code>plane1/</code> PR)</td></tr>
+<tr><td>Runner exit 3</td><td>Cap reached or the agent escalated → read <code>BLOCKED-&lt;story&gt;.md</code> / <code>ESCALATE-&lt;story&gt;.md</code>; fix the spec or plan in Plane 1</td></tr>
+<tr><td>Agent can't reach the model</td><td><code>network=none</code> → use <code>--network=allowlist</code> with the egress proxy up; check <code>ADLC_AGENT_TOKEN_ENV</code></td></tr>
+<tr><td>safe-output: <i>same family</i></td><td>Re-run the review on a model from another family</td></tr>
+<tr><td>safe-output: <i>protected paths changed</i></td><td>Expected refusal; propose the change through Plane 1 (ADR or <code>platform/</code> PR)</td></tr>
+<tr><td>Evidence: <i>approved inputs changed</i></td><td>Drift: re-approve through the gates, then start a new run</td></tr>
+<tr><td>PR waiting on <code>adlc/*</code> statuses</td><td>Check the CI token (<i>Commit statuses: write</i>), the GHE.com API URL in the connector, and the webhook; Jenkins must build the PR <b>head</b> revision</td></tr>
+<tr><td>CI: <i>unknown branch</i></td><td>Rename the branch: <code>agent/ feature/ plane1/ docs/ platform/</code></td></tr>
+<tr><td>Veracode exit 3</td><td>Policy failed: fix the code; never add suppressions</td></tr>
+</table>
+
+<footer>ADLC Copilot Starter Kit v2.0.0 · Two-Plane Enterprise Edition · 26 Nov 2026 · Prepared for Vikas G. · Details: <code>README.md</code>, <code>docs/SETUP-GUIDE.md</code>, <code>docs/adr/0001-two-plane-adlc-architecture.md</code>, <code>docs/adlc/PLANE2-HANDOFF-CONTRACT.md</code>. Model names are Nov 2026 examples; use the ones your GHE.com region enables.</footer>
+</div>
+</body>
+</html>
